@@ -93,3 +93,13 @@ O banco é só leitura para quem for responder perguntas (Claude): abrir `ovelha
   Precisa de saída HTTPS do container para os serviços de push (fcm.googleapis.com, web.push.apple.com,
   updates.push.services.mozilla.com). `TAFONA_SEM_PUSH=1` desliga a thread.
 - Datas no fuso America/Sao_Paulo (o container roda em UTC; `tzdata` no requirements).
+
+## Grau de sangue e diagnóstico de gestação (dez/2026)
+
+- `animais.sangue`: fração Hampshire Down 0..1 (NULL = não sei). PO 1, F5/PC 31/32, F4 15/16, F3 7/8, F2 3/4, F1 1/2.
+  Cordeiro nasce com a média de pai e mãe (parição ou cadastro com pais conhecidos). `GET /api/ovelhas/refinamento`:
+  média das fêmeas adultas, distribuição e ordem de descarte (menor grau primeiro).
+- Diagnóstico de gestação em `monta_ovelhas.diag` (prenhe/vazia): aviso de ultrassom 30–90 dias depois de o carneiro
+  sair do lote; vazia sai da previsão de parto e gera aviso de repasse ou descarte.
+- Inseminação ficou de fora por ora. As colunas `montas.tipo` e `montas.custo` existem no banco, sem uso.
+- requirements: `cryptography` 46 (o pin 44 brigava com py-vapid 1.9.6 e quebrava o build desde 077cd65).
