@@ -97,6 +97,9 @@
   .al .acs button { border:0; border-radius:10px; font-size:14px; font-weight:800; padding:8px 12px; background:#fff; color:#333; box-shadow:0 1px 2px #0002; }
   .al .acs button.pri { background:var(--verde); color:#fff; }
   .notif-status { font-size:15px; margin:0 0 8px; }
+  .grau { display:inline-block; background:#efe7d3; color:#6b4f12; border-radius:999px; padding:2px 8px; font-size:12px; font-weight:800; margin-left:6px; white-space:nowrap; }
+  .grau.po { background:#2a422d; color:#fff; }
+  .diag { font-size:13px; font-weight:800; }
   #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:110px; background:#222; color:#fff; padding:12px 18px; border-radius:12px; font-size:16px; display:none; z-index:20; max-width:90vw; text-align:center; }
   .link { color:var(--verde); font-weight:700; text-decoration:underline; background:none; border:0; font-size:15px; padding:0; }
 </style>
@@ -138,20 +141,30 @@
       <button class="chip" data-f="todos" onclick="filtrarRebanho(this)">Todos (com baixas)</button>
     </div>
     <div class="card lista" id="listaRebanho"></div>
+    <div class="card" id="cardRefino">
+      <h2>Refinamento do sangue</h2>
+      <div id="refino"></div>
+    </div>
   </section>
 
   <!-- ======================= REPRODUÇÃO ======================= -->
   <section class="aba" id="aba-repro">
     <div class="card">
       <h2>Quem pode cruzar com quem</h2>
-      <label>Carneiro</label>
+      <label>Carneiro ou sêmen</label>
       <div class="chips" id="chipsCarneiros"></div>
       <div id="cruzamento"></div>
       <div class="botoes"><button class="b p" id="btnMonta" onclick="abrirMonta()" disabled>Soltar o carneiro com as ovelhas</button></div>
     </div>
     <div class="card">
-      <h2>Montas</h2>
+      <h2>Montas e inseminações</h2>
       <div class="lista" id="listaMontas"></div>
+    </div>
+    <div class="card">
+      <h2>Banco de sêmen</h2>
+      <p style="font-size:14px;color:var(--cinza);margin:0 0 8px">Reprodutores de fora usados na inseminação. Não entram no rebanho nem nos custos por animal, mas ficam como pai na genealogia.</p>
+      <div class="lista" id="listaSemen"></div>
+      <div class="botoes"><button class="b" onclick="abrirSemen()">+ Sêmen</button></div>
     </div>
     <div class="card">
       <h2>Parições</h2>
@@ -246,6 +259,10 @@
         <li><b>Gastou ou vendeu:</b> aba <b>Custos</b>. Ração, sal e cerca entram sem animal e são rateados. Remédio de um animal só entra com o animal.</li>
         <li><b>Saiu animal:</b> abra a ficha dele e toque em <b>Dar baixa</b> (vendido, abatido ou morto). Venda vira receita.</li>
       </ul>
+      <h3>Grau de sangue e refinamento</h3>
+      <p>Cada animal tem o grau de sangue Hampshire Down: PO (100%), F5/PC (97%), F4 (94%), F3 (87,5%), F2 (75%), F1 (50%) ou "não sei". O carneiro e o sêmen PO são 100%. Nas ovelhas compradas, escolha o grau que o vendedor informou. O cordeiro já nasce com o grau calculado: a média do pai e da mãe. Na aba <b>Rebanho</b>, o quadro <b>Refinamento do sangue</b> mostra a média das fêmeas e a ordem de descarte, da menor para a maior.</p>
+      <h3>Inseminação</h3>
+      <p>Cadastre o reprodutor de fora em <b>Reprodução → Banco de sêmen</b>. Depois toque no sêmen (💉) em "Carneiro ou sêmen", escolha as ovelhas e <b>Inseminar</b>, com a data e o custo total, que é dividido entre elas. A parição é prevista para 150 dias depois. Entre 30 e 45 dias, o app pede o <b>diagnóstico</b> (ultrassom): marque prenhe ou vazia. A vazia some da previsão de parto e gera o aviso para repassar.</p>
       <h3>Avisos e tarefas (🔔)</h3>
       <p>O sino no topo mostra quantas tarefas vermelhas e laranjas há. Cada aviso tem um botão que já leva para a ação (aplicar vacina, tirar o carneiro, registrar desmame, pesar). Quando você registra, o aviso some sozinho. Os de manejo que o app não tem como conferir (separar o borrego macho, borregas do carneiro) somem com <b>✓ Feito</b>. <b>Adiar 7 dias</b> esconde por uma semana.</p>
       <p>O app avisa: tirar o carneiro após 45 dias no lote; vacinar a ovelha nos 40 dias antes do parto; parição chegando; primeira vacina do cordeiro (30 a 120 dias); desmame (60 a 90 dias); separar o borrego macho aos 4 meses; Famacha a cada 15 dias de dezembro a março; Famacha 4–5 sem vermífugo; aplicações vencidas; filhas do carneiro em idade de cruzar; pesagem atrasada.</p>
@@ -291,9 +308,12 @@
     <div><label>Valor pago (R$)</label><input id="aValor" inputmode="decimal"></div>
   </div>
   <div class="duas">
-    <div><label>Pai</label><select id="aPai"></select></div>
-    <div><label>Mãe</label><select id="aMae"></select></div>
+    <div><label>Pai</label><select id="aPai" onchange="grauPelosPais()"></select></div>
+    <div><label>Mãe</label><select id="aMae" onchange="grauPelosPais()"></select></div>
   </div>
+  <label>Grau de sangue Hampshire Down</label>
+  <div class="chips" id="chipsSangue"></div>
+  <p id="sangueInfo" style="font-size:14px;color:var(--cinza);margin:-4px 0 0"></p>
   <label>Observações</label><textarea id="aObs"></textarea>
   <div class="erro" id="aErro" style="display:none"></div>
   <div class="acoes"><button class="nao" onclick="fechar('dlgAnimal')">Cancelar</button><button class="ok" onclick="salvarAnimal()">Salvar</button></div>
@@ -313,11 +333,14 @@
 </dialog>
 
 <dialog id="dlgMonta">
-  <h2>Soltar o carneiro</h2>
+  <h2 id="mTitulo">Soltar o carneiro</h2>
   <p id="montaResumo" style="font-size:16px"></p>
-  <div class="duas">
-    <div><label>Entrou no lote</label><input type="date" id="mInicio"></div>
-    <div><label>Sai do lote (pode deixar em branco)</label><input type="date" id="mFim"></div>
+  <div class="duas" id="mBoxMonta">
+    <div><label id="mLblInicio">Entrou no lote</label><input type="date" id="mInicio"></div>
+    <div id="mBoxFim"><label>Sai do lote (pode deixar em branco)</label><input type="date" id="mFim"></div>
+  </div>
+  <div id="mBoxIA" style="display:none">
+    <label>Custo total da inseminação (R$): sêmen, técnico, hormônios</label><input id="mCusto" inputmode="decimal" placeholder="divide entre as ovelhas">
   </div>
   <label>Observação</label><input id="mObs">
   <div class="erro" id="mErro" style="display:none"></div>
@@ -361,6 +384,28 @@
   <div class="acoes"><button class="nao" onclick="confirmarData(false)">Cancelar</button><button class="ok" onclick="confirmarData(true)">Confirmar</button></div>
 </dialog>
 
+<dialog id="dlgSemen">
+  <h2>Sêmen (reprodutor de fora)</h2>
+  <div class="duas">
+    <div><label>Código / registro</label><input id="sCodigo" maxlength="30" placeholder="ex.: HD-1234"></div>
+    <div><label>Nome (opcional)</label><input id="sNome" maxlength="60"></div>
+  </div>
+  <label>Raça</label><input id="sRaca">
+  <label>Grau de sangue Hampshire Down</label>
+  <div class="chips" id="chipsSangueSemen"></div>
+  <label>Central, doses, observações</label><textarea id="sObs"></textarea>
+  <div class="erro" id="sErro" style="display:none"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgSemen')">Cancelar</button><button class="ok" onclick="salvarSemen()">Salvar</button></div>
+</dialog>
+
+<dialog id="dlgDiag">
+  <h2>Diagnóstico de gestação</h2>
+  <p id="diagResumo" style="font-size:15px;margin:0 0 6px"></p>
+  <label>Data do ultrassom</label><input type="date" id="diagData">
+  <div id="diagLinhas" style="margin-top:8px"></div>
+  <div class="acoes"><button class="ok" onclick="fecharDiag()">Pronto</button></div>
+</dialog>
+
 <div id="toast"></div>
 
 <script>
@@ -398,8 +443,33 @@ function aba(nome, btn) {
 }
 
 async function carregarAnimais() {
-  const j = await api('/api/ovelhas/animais?todos=1');
-  E.animais = j.animais; E.ativos = j.animais.filter(a => a.status === 'ativo');
+  const [j, sm] = await Promise.all([api('/api/ovelhas/animais?todos=1'), api('/api/ovelhas/semen')]);
+  E.animais = j.animais; E.ativos = j.animais.filter(a => a.status === 'ativo'); E.semen = sm.semen;
+}
+// grau de sangue Hampshire Down
+const GRAUS = [[1, 'PO 100%'], [31/32, 'F5 · PC 97%'], [15/16, 'F4 94%'], [7/8, 'F3 87,5%'], [3/4, 'F2 75%'], [1/2, 'F1 50%'], [1/4, '25%'], [0, '0% (sem HD)']];
+const grauTag = a => a && a.sangue_txt ? `<span class="grau ${a.sangue >= 0.999 ? 'po' : ''}">${esc(a.sangue_txt.split(' · ')[0])}</span>` : '';
+const grauTxt = f => {
+  if (f == null) return 'não sei';
+  if (f >= 0.999) return 'PO · 100%';
+  const pct = String(parseFloat((f * 100).toFixed(2))).replace('.', ',');
+  const g = [[31/32, 'F5 · PC'], [15/16, 'F4'], [7/8, 'F3'], [3/4, 'F2'], [1/2, 'F1']].find(([v]) => f >= v - 1e-6);
+  return g ? `${g[1]} · ${pct}%` : `Base · ${pct}%`;
+};
+function chipsSangue(id, valor) {
+  E['sg_' + id] = valor;
+  $(id).innerHTML = GRAUS.map(([v, r]) => `<button class="chip ${valor != null && Math.abs(valor - v) < 1e-6 ? 'sel' : ''}" onclick="setSangue('${id}', ${v}, this)">${r}</button>`).join('')
+    + `<button class="chip ${valor == null ? 'sel' : ''}" onclick="setSangue('${id}', null, this)">Não sei</button>`;
+}
+function setSangue(id, v, btn) { E['sg_' + id] = v; $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); if (id === 'chipsSangue') { E.sangueManual = true; $('sangueInfo').textContent = ''; } }
+function grauPelosPais() {
+  if (E.sangueManual) return;
+  const todos = [...E.animais, ...(E.semen || [])];
+  const p = todos.find(a => a.id == $('aPai').value), m = todos.find(a => a.id == $('aMae').value);
+  if (p && m && p.sangue != null && m.sangue != null) {
+    const f = (p.sangue + m.sangue) / 2; chipsSangue('chipsSangue', f);
+    $('sangueInfo').textContent = `Calculado pelos pais: ${grauTxt(f)}` + (GRAUS.some(([v]) => Math.abs(v - f) < 1e-6) ? '' : ' (fora dos botões; fica assim)');
+  }
 }
 
 // ---------------------------------------------------------------- painel
@@ -452,6 +522,7 @@ async function acaoAviso(i) {
   if (a.acao === 'tirar_carneiro') return fecharMonta(a.ref);
   if (a.acao === 'paricao') { await abrirParicao(); if (a.animal_id) { $('pMae').value = a.animal_id; paiDaMonta(); } return; }
   if (a.acao === 'desmame') return abrirDesmame(a.animal_id);
+  if (a.acao === 'diagnostico') { await aba('repro', document.querySelectorAll('.tab')[2]); return abrirDiag(a.ref); }
   if (a.acao === 'pesagem') return aba('mais', document.querySelectorAll('.tab')[5]);
   if (a.animal_id) return abrirFicha(a.animal_id);
 }
@@ -491,15 +562,28 @@ async function desenharRebanho() {
   $('listaRebanho').innerHTML = lista.length ? lista.map(a => `
     <div class="it" onclick="abrirFicha(${a.id})">
       <div class="ic ${a.sexo === 'M' ? 'm' : ''}">${a.sexo === 'M' ? '🐏' : '🐑'}</div>
-      <div class="tx"><b>${rotulo(a)}</b>${a.status !== 'ativo' ? `<span class="pill off">${a.status}</span>` : ''}
+      <div class="tx"><b>${rotulo(a)}</b>${grauTag(a)}${a.status !== 'ativo' ? `<span class="pill off">${a.status}</span>` : ''}
         <small>${sexoIc(a)} ${a.idade || 'idade ?'}${a.pai_brinco || a.mae_brinco ? ` · pai ${esc(a.pai_brinco || '?')} · mãe ${esc(a.mae_brinco || '?')}` : ' · ' + (a.origem === 'nascido' ? 'nascido aqui' : 'comprado')}</small></div>
       <div class="dir">${a.ultimo_peso ? a.ultimo_peso + ' kg' : ''}<small>${a.ultima_pesagem ? fd(a.ultima_pesagem) : ''}</small></div>
     </div>`).join('') : '<div class="vazio">Nenhum animal. Toque em <b>+ Animal</b>.</div>';
+  desenharRefino();
+}
+async function desenharRefino() {
+  const r = await api('/api/ovelhas/refinamento');
+  if (!r.femeas && !r.reprodutores.length) { $('cardRefino').style.display = 'none'; return; }
+  $('cardRefino').style.display = '';
+  $('refino').innerHTML = `
+    <div class="kpis"><div class="kpi"><div class="n din">${r.media_txt ? esc(r.media_txt.split(' · ')[1]) : '—'}</div><div class="r">média HD das ${r.femeas} fêmeas adultas</div></div>
+      ${r.distribuicao.map(x => `<div class="kpi"><div class="n">${x.n}</div><div class="r">${esc(x.grau)}</div></div>`).join('')}</div>
+    ${r.reprodutores.length ? `<h3>Reprodutores</h3><div class="chips">${r.reprodutores.map(m => `<span class="chip">${m.semen ? '💉' : '🐏'} ${esc(m.brinco)} ${m.sangue_txt ? '· ' + esc(m.sangue_txt) : '· grau ?'}</span>`).join('')}</div>` : ''}
+    ${r.descarte.length ? `<h3>Ordem de descarte (menor grau primeiro)</h3>
+      <table>${r.descarte.map((f, i) => `<tr onclick="abrirFicha(${f.id})"><td>${i + 1}.</td><td><b>${esc(f.brinco)}</b></td><td>${esc(f.sangue_txt)}</td><td>${esc(f.idade || '')}</td><td class="n">${f.cordeiros} cordeiro(s)</td></tr>`).join('')}</table>
+      <p style="font-size:13px;color:var(--cinza);margin:8px 0 0">Na dúvida entre duas do mesmo grau, fique com a que mais desmamou cordeiro. Cada geração com carneiro PO sobe metade do que falta: F1 50% → F2 75% → F3 87,5% → F4 94% → F5 (PC) 97%.</p>` : ''}`;
 }
 
 function preencherPais(selPai, selMae, excluirId) {
   const op = (lista, vazio) => `<option value="">${vazio}</option>` + lista.filter(a => a.id !== excluirId).map(a => `<option value="${a.id}">${rotulo(a)}${a.status !== 'ativo' ? ' (' + a.status + ')' : ''}</option>`).join('');
-  $(selPai).innerHTML = op(E.animais.filter(a => a.sexo === 'M'), 'Desconhecido / de fora');
+  $(selPai).innerHTML = op([...E.animais.filter(a => a.sexo === 'M'), ...(E.semen || []).map(x => ({...x, brinco: '💉 ' + x.brinco, status: 'ativo'}))], 'Desconhecido / de fora');
   $(selMae).innerHTML = op(E.animais.filter(a => a.sexo === 'F'), 'Desconhecida / de fora');
 }
 function setSexo(s) { E.sexo = s; $('sexoF').classList.toggle('sel', s === 'F'); $('sexoM').classList.toggle('sel', s === 'M'); }
@@ -511,6 +595,7 @@ async function abrirNovoAnimal() {
   $('aBrinco').value = pb.brinco; $('aNome').value = ''; $('aNasc').value = ''; $('aRaca').value = E.config.raca_padrao || '';
   $('aEntrada').value = hoje(); $('aValor').value = ''; $('aObs').value = ''; erroEm('aErro', '');
   setSexo('F'); setOrigem('comprado'); preencherPais('aPai', 'aMae', null);
+  E.sangueManual = false; chipsSangue('chipsSangue', null); $('sangueInfo').textContent = '';
   $('dlgAnimal').showModal();
 }
 async function editarAnimal(id) {
@@ -520,6 +605,7 @@ async function editarAnimal(id) {
   $('aBrinco').value = a.brinco; $('aNome').value = a.nome || ''; $('aNasc').value = a.nascimento || ''; $('aRaca').value = a.raca || '';
   $('aEntrada').value = a.entrada || ''; $('aValor').value = a.valor_compra ?? ''; $('aObs').value = a.obs || ''; erroEm('aErro', '');
   setSexo(a.sexo); setOrigem(a.origem); preencherPais('aPai', 'aMae', id); $('aPai').value = a.pai_id || ''; $('aMae').value = a.mae_id || '';
+  E.sangueManual = true; chipsSangue('chipsSangue', a.sangue); $('sangueInfo').textContent = a.sangue != null && !GRAUS.some(([v]) => Math.abs(v - a.sangue) < 1e-6) ? 'Atual: ' + grauTxt(a.sangue) : '';
   fechar('dlgFicha'); $('dlgAnimal').showModal();
 }
 async function salvarAnimal() {
@@ -527,7 +613,8 @@ async function salvarAnimal() {
     await api('/api/ovelhas/animais', {method: 'POST', body: {
       id: E.animalEdit, brinco: $('aBrinco').value, nome: $('aNome').value, sexo: E.sexo, raca: $('aRaca').value, nascimento: $('aNasc').value,
       origem: E.origem, entrada: E.origem === 'comprado' ? $('aEntrada').value : $('aNasc').value, valor_compra: E.origem === 'comprado' ? $('aValor').value : '',
-      pai_id: $('aPai').value || null, mae_id: $('aMae').value || null, obs: $('aObs').value }});
+      pai_id: $('aPai').value || null, mae_id: $('aMae').value || null, obs: $('aObs').value,
+      sangue: E.sg_chipsSangue, sangue_nao_sei: E.sangueManual && E.sg_chipsSangue == null }});
     fechar('dlgAnimal'); toast(E.animalEdit ? 'Alterado' : 'Animal cadastrado'); desenharRebanho(); carregarPainel();
   } catch (e) { erroEm('aErro', e.message); }
 }
@@ -542,6 +629,7 @@ async function abrirFicha(id) {
   const gmd = pes.length > 1 ? ((pes.at(-1).kg - pes[0].kg) * 1000 / Math.max(1, (new Date(pes.at(-1).data) - new Date(pes[0].data)) / 864e5)).toFixed(0) : null;
   $('fichaConteudo').innerHTML = `
     <h2>${a.sexo === 'M' ? '🐏' : '🐑'} ${rotulo(a)} ${a.status !== 'ativo' ? `<span class="pill off">${a.status}${a.saida ? ' ' + fd(a.saida) : ''}</span>` : ''}</h2>
+    <p style="margin:0 0 4px;font-size:16px"><b>Sangue HD:</b> ${a.sangue_txt ? esc(a.sangue_txt) : 'não informado'}</p>
     <p style="margin:0;color:var(--cinza)">${sexoIc(a)} ${a.raca || ''} · ${a.idade ? a.idade : 'idade ?'}${a.nascimento ? ' (' + fd(a.nascimento) + ')' : ''} · ${a.origem === 'nascido' ? 'nascido aqui' : 'comprado' + (a.entrada ? ' em ' + fd(a.entrada) : '')}${a.valor_compra ? ' por ' + R$(a.valor_compra) : ''}</p>
     ${a.origem === 'nascido' ? `<p style="margin:6px 0 0;font-size:15px">${a.desmame ? '🍼 Desmamado em ' + fd(a.desmame) : `<button class="b s" onclick="fechar('dlgFicha');abrirDesmame(${a.id})">Registrar desmame</button>`}</p>` : ''}
     ${a.obs ? `<p style="font-size:15px">${esc(a.obs)}</p>` : ''}
@@ -553,7 +641,7 @@ async function abrirFicha(id) {
     <h3>Peso</h3>${pes.length ? `<p style="margin:0 0 6px"><b>${pes.at(-1).kg} kg</b> em ${fd(pes.at(-1).data)}${ganho != null ? ` · ganhou ${ganho.toFixed(1)} kg desde ${fd(pes[0].data)} (${gmd} g/dia)` : ''}</p>
       <table>${pes.slice().reverse().map(p => `<tr><td>${fd(p.data)}</td><td class="n">${p.kg} kg</td><td style="color:var(--cinza)">${esc(p.obs || '')}</td><td class="n"><button class="link" onclick="excluirPesagem(${p.id},${a.id})">apagar</button></td></tr>`).join('')}</table>` : '<div class="vazio">Sem pesagem.</div>'}
     <h3>Sanidade</h3>${a.sanidade.length ? `<table>${a.sanidade.map(s => `<tr><td>${fd(s.data)}</td><td><b>${esc(s.tipo)}</b>${s.famacha ? ' ' + s.famacha : ''}${s.produto ? ' · ' + esc(s.produto) : ''}${s.dose ? ' ' + esc(s.dose) : ''}<br><small style="color:var(--cinza)">${s.proxima ? 'próxima ' + fd(s.proxima) : ''}</small></td><td class="n">${s.custo ? R$(s.custo) : ''}</td><td class="n"><button class="link" onclick="excluirSanidade(${s.id},${a.id})">apagar</button></td></tr>`).join('')}</table>` : '<div class="vazio">Nada registrado.</div>'}
-    ${a.sexo === 'F' ? `<h3>Parições</h3>${a.paricoes.length ? `<table>${a.paricoes.map(p => `<tr><td>${fd(p.data)}</td><td>${p.vivos} vivo(s), ${p.mortos} morto(s)</td><td>carneiro ${esc(p.pai_brinco || '?')}</td></tr>`).join('')}</table>` : '<div class="vazio">Nenhuma.</div>'}` : ''}
+    ${a.sexo === 'F' ? `<h3>Parições</h3>${a.paricoes.length ? `<table>${a.paricoes.map(p => `<tr><td>${fd(p.data)}</td><td>${p.vivos} vivo(s), ${p.mortos} morto(s)</td><td>pai ${esc(p.pai_brinco || '?')}</td></tr>`).join('')}</table>` : '<div class="vazio">Nenhuma.</div>'}` : ''}
     <h3>Dinheiro</h3>
     <div class="kpis"><div class="kpi"><div class="n neg" style="font-size:20px">${R$(a.custos.direto)}</div><div class="r">direto</div></div>
       <div class="kpi"><div class="n neg" style="font-size:20px">${R$(a.custos.rateado)}</div><div class="r">rateado</div></div>
@@ -577,26 +665,30 @@ async function excluirSanidade(sid, aid) { await api('/api/ovelhas/sanidade/' + 
 // ---------------------------------------------------------------- reprodução
 async function carregarRepro() {
   await carregarAnimais();
-  const carneiros = E.ativos.filter(a => a.sexo === 'M');
-  $('chipsCarneiros').innerHTML = carneiros.length ? carneiros.map(c => `<button class="chip ${E.carneiroSel === c.id ? 'sel' : ''}" onclick="escolherCarneiro(${c.id})">🐏 ${rotulo(c)} <small>${c.idade || ''}</small></button>`).join('') : '<div class="vazio">Cadastre um macho.</div>';
+  const carneiros = [...E.ativos.filter(a => a.sexo === 'M'), ...E.semen];
+  $('chipsCarneiros').innerHTML = carneiros.length ? carneiros.map(c => `<button class="chip ${E.carneiroSel === c.id ? 'sel' : ''}" onclick="escolherCarneiro(${c.id})">${c.origem === 'semen' ? '💉' : '🐏'} ${rotulo(c)} <small>${c.origem === 'semen' ? 'sêmen' : (c.idade || '')}${c.sangue_txt ? ' · ' + esc(c.sangue_txt.split(' · ')[0]) : ''}</small></button>`).join('') : '<div class="vazio">Cadastre um carneiro ou um sêmen.</div>';
   if (E.carneiroSel && carneiros.some(c => c.id === E.carneiroSel)) await escolherCarneiro(E.carneiroSel); else { $('cruzamento').innerHTML = ''; $('btnMonta').disabled = true; }
   const m = await api('/api/ovelhas/montas'); E.montasCache = m.montas;
+  const icDiag = o => o.pariu ? '✅ ' : o.diag === 'prenhe' ? '🤰 ' : o.diag === 'vazia' ? '⭕ ' : '';
   $('listaMontas').innerHTML = m.montas.length ? m.montas.map(x => `
-    <div class="it"><div class="ic m">🐏</div><div class="tx"><b>${esc(x.carneiro_brinco)} ${x.aberta ? '<span class="pill">no lote</span>' : ''}</b>
-      <small>de ${fd(x.inicio)} ${x.fim ? 'a ' + fd(x.fim) : '(ainda no lote)'} · parição ${fd(x.paricao_de)} a ${fd(x.paricao_ate)}</small>
-      <small>${x.ovelhas.map(o => (o.pariu ? '✅ ' : '') + esc(o.brinco)).join(', ')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div>
-      <div class="dir">${x.aberta ? `<button class="b s" onclick="fecharMonta(${x.id})">Tirar carneiro</button>` : ''}<br><button class="link" onclick="excluirMonta(${x.id})">apagar</button></div></div>`).join('') : '<div class="vazio">Nenhuma monta.</div>';
+    <div class="it"><div class="ic m">${x.ia ? '💉' : '🐏'}</div><div class="tx"><b>${x.ia ? 'IA · ' : ''}${esc(x.carneiro_brinco)} ${x.aberta ? '<span class="pill">no lote</span>' : ''}</b>
+      <small>${x.ia ? 'inseminadas em ' + fd(x.inicio) : `de ${fd(x.inicio)} ${x.fim ? 'a ' + fd(x.fim) : '(ainda no lote)'}`} · parição ${fd(x.paricao_de)} a ${fd(x.paricao_ate)}</small>
+      <small>${x.ovelhas.map(o => icDiag(o) + esc(o.brinco)).join(', ')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div>
+      <div class="dir">${x.aberta ? `<button class="b s" onclick="fecharMonta(${x.id})">Tirar carneiro</button><br>` : ''}${!x.aberta ? `<button class="b s" onclick="abrirDiag(${x.id})">Diagnóstico</button><br>` : ''}<button class="link" onclick="excluirMonta(${x.id})">apagar</button></div></div>`).join('') : '<div class="vazio">Nenhuma monta ou inseminação.</div>';
+  $('listaSemen').innerHTML = E.semen.length ? E.semen.map(x => `
+    <div class="it" onclick="abrirSemen(${x.id})"><div class="ic m">💉</div><div class="tx"><b>${rotulo(x)}</b>${grauTag(x)}<small>${esc(x.raca || '')}${x.inseminadas ? ' · ' + x.inseminadas + ' ovelha(s) inseminada(s)' : ''}${x.filhos ? ' · ' + x.filhos + ' filho(s)' : ''}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div></div>`).join('') : '<div class="vazio">Nenhum sêmen cadastrado.</div>';
   const p = await api('/api/ovelhas/paricoes');
   $('listaParicoes').innerHTML = p.paricoes.length ? p.paricoes.map(x => `
-    <div class="it"><div class="ic">🐑</div><div class="tx"><b>${esc(x.mae_brinco)}</b><small>${fd(x.data)} · ${x.vivos} vivo(s), ${x.mortos} morto(s) · carneiro ${esc(x.pai_brinco || '?')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div></div>`).join('') : '<div class="vazio">Nenhuma parição.</div>';
+    <div class="it"><div class="ic">🐑</div><div class="tx"><b>${esc(x.mae_brinco)}</b><small>${fd(x.data)} · ${x.vivos} vivo(s), ${x.mortos} morto(s) · pai ${esc(x.pai_brinco || '?')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div></div>`).join('') : '<div class="vazio">Nenhuma parição.</div>';
 }
 async function escolherCarneiro(id) {
   E.carneiroSel = id;
   $('chipsCarneiros').querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.getAttribute('onclick').includes(`(${id})`)));
   const j = await api('/api/ovelhas/cruzamento/' + id); E.cruz = j;
-  $('cruzamento').innerHTML = j.femeas.length ? `<p style="font-size:14px;color:var(--cinza);margin:6px 0">Toque para escolher quem vai com ele. 🟢 pode · 🟠 evitar · 🔴 não pode.</p>
-    <div class="chips" id="chipsFemeas">${j.femeas.map(f => `<button class="chip ${f.nivel === 'bloqueado' ? '' : ''}" data-id="${f.id}" data-nivel="${f.nivel}" onclick="togFemea(this)" title="${esc(f.motivo)}"><span class="sem ${f.nivel}"></span>${esc(f.brinco)} <small>${f.grau ? esc(f.grau) : (f.idade || '')}</small></button>`).join('')}</div>` : '<div class="vazio">Nenhuma fêmea ativa.</div>';
-  $('btnMonta').disabled = false;
+  const ia = j.carneiro.origem === 'semen';
+  $('cruzamento').innerHTML = j.femeas.length ? `<p style="font-size:14px;color:var(--cinza);margin:6px 0">Toque para escolher quem ${ia ? 'vai ser inseminada' : 'vai com ele'}. 🟢 pode · 🟠 evitar · 🔴 não pode. Embaixo: o grau do cordeiro que vai nascer.</p>
+    <div class="chips" id="chipsFemeas">${j.femeas.map(f => `<button class="chip" data-id="${f.id}" data-nivel="${f.nivel}" onclick="togFemea(this)" title="${esc(f.motivo)}"><span class="sem ${f.nivel}"></span>${esc(f.brinco)} <small>${f.grau ? esc(f.grau) : (f.sangue_txt ? esc(f.sangue_txt.split(' · ')[0]) : (f.idade || ''))}${f.cordeiro_txt ? ' → ' + esc(f.cordeiro_txt.split(' · ')[0]) : ''}</small></button>`).join('')}</div>` : '<div class="vazio">Nenhuma fêmea ativa.</div>';
+  $('btnMonta').disabled = false; $('btnMonta').textContent = ia ? 'Inseminar as escolhidas' : 'Soltar o carneiro com as ovelhas';
 }
 function togFemea(btn) {
   if (btn.dataset.nivel === 'bloqueado') { toast('Parentesco próximo: não cruzar'); return; }
@@ -604,14 +696,47 @@ function togFemea(btn) {
 }
 function abrirMonta() {
   const ids = selecionados('chipsFemeas'); if (!ids.length) return toast('Escolha as ovelhas');
-  const c = E.ativos.find(a => a.id === E.carneiroSel);
-  $('montaResumo').innerHTML = `<b>${rotulo(c)}</b> com ${ids.length} ovelha(s): ${E.cruz.femeas.filter(f => ids.includes(f.id)).map(f => esc(f.brinco)).join(', ')}`;
-  $('mInicio').value = hoje(); $('mFim').value = ''; $('mObs').value = ''; erroEm('mErro', ''); $('dlgMonta').showModal();
+  const c = E.cruz.carneiro, ia = c.origem === 'semen';
+  $('mTitulo').textContent = ia ? 'Inseminação' : 'Soltar o carneiro';
+  $('mLblInicio').textContent = ia ? 'Data da inseminação' : 'Entrou no lote';
+  $('mBoxFim').style.display = ia ? 'none' : ''; $('mBoxIA').style.display = ia ? '' : 'none';
+  $('montaResumo').innerHTML = `<b>${ia ? '💉 ' : ''}${rotulo(c)}</b> ${ia ? 'em' : 'com'} ${ids.length} ovelha(s): ${E.cruz.femeas.filter(f => ids.includes(f.id)).map(f => esc(f.brinco)).join(', ')}`;
+  $('mInicio').value = hoje(); $('mFim').value = ''; $('mObs').value = ''; $('mCusto').value = ''; erroEm('mErro', ''); $('dlgMonta').showModal();
 }
 async function salvarMonta() {
-  try { await api('/api/ovelhas/montas', {method: 'POST', body: {carneiro_id: E.carneiroSel, ovelhas: selecionados('chipsFemeas'), inicio: $('mInicio').value, fim: $('mFim').value, obs: $('mObs').value}});
-    fechar('dlgMonta'); toast('Monta registrada'); carregarRepro(); atualizarAvisos(); } catch (e) { erroEm('mErro', e.message); }
+  const ia = E.cruz.carneiro.origem === 'semen';
+  try { await api('/api/ovelhas/montas', {method: 'POST', body: {carneiro_id: E.carneiroSel, ovelhas: selecionados('chipsFemeas'), inicio: $('mInicio').value, fim: ia ? '' : $('mFim').value, obs: $('mObs').value, tipo: ia ? 'ia' : 'monta', custo: ia ? $('mCusto').value : ''}});
+    fechar('dlgMonta'); toast(ia ? 'Inseminação registrada' : 'Monta registrada'); carregarRepro(); atualizarAvisos(); } catch (e) { erroEm('mErro', e.message); }
 }
+
+// ---- banco de sêmen
+async function abrirSemen(id) {
+  const x = id ? E.semen.find(s => s.id === id) : null; E.semenEdit = id || null;
+  $('sCodigo').value = x ? x.brinco : ''; $('sNome').value = x ? (x.nome || '') : ''; $('sRaca').value = x ? (x.raca || '') : (E.config.raca_padrao || '');
+  $('sObs').value = x ? (x.obs || '') : ''; erroEm('sErro', ''); chipsSangue('chipsSangueSemen', x ? x.sangue : 1); $('dlgSemen').showModal();
+}
+async function salvarSemen() {
+  try { await api('/api/ovelhas/animais', {method: 'POST', body: {id: E.semenEdit, brinco: $('sCodigo').value, nome: $('sNome').value, raca: $('sRaca').value, sexo: 'M', origem: 'semen', sangue: E.sg_chipsSangueSemen, sangue_nao_sei: E.sg_chipsSangueSemen == null, obs: $('sObs').value}});
+    fechar('dlgSemen'); toast('Sêmen salvo'); carregarRepro(); } catch (e) { erroEm('sErro', e.message); }
+}
+
+// ---- diagnóstico de gestação
+function abrirDiag(id) {
+  const m = E.montasCache.find(x => x.id === id); E.diagMonta = m;
+  $('diagResumo').textContent = `${m.ia ? 'Inseminação' : 'Monta'} com ${m.carneiro_brinco} em ${fd(m.fim || m.inicio)}. O ultrassom é feito de 30 a 45 dias depois.`;
+  $('diagData').value = hoje(); desenharDiag(); $('dlgDiag').showModal();
+}
+function desenharDiag() {
+  const m = E.diagMonta;
+  $('diagLinhas').innerHTML = m.ovelhas.map(o => `<div class="peso-linha"><b>${esc(o.brinco)}</b>${o.pariu ? '<span class="diag">✅ pariu</span>' : `
+    <button class="chip ${o.diag === 'prenhe' ? 'sel' : ''}" onclick="marcarDiag(${o.id}, '${o.diag === 'prenhe' ? '' : 'prenhe'}')">🤰 Prenhe</button>
+    <button class="chip ${o.diag === 'vazia' ? 'sel nao' : ''}" onclick="marcarDiag(${o.id}, '${o.diag === 'vazia' ? '' : 'vazia'}')">⭕ Vazia</button>`}</div>`).join('');
+}
+async function marcarDiag(ovelha, diag) {
+  const r = await api('/api/ovelhas/montas', {method: 'POST', body: {id: E.diagMonta.id, acao: 'diagnostico', ovelha_id: ovelha, diag, data: $('diagData').value}});
+  E.montasCache = r.montas; E.diagMonta = r.montas.find(x => x.id === E.diagMonta.id); desenharDiag();
+}
+function fecharDiag() { fechar('dlgDiag'); carregarRepro(); atualizarAvisos(); if ($('aba-painel').classList.contains('ativa')) carregarPainel(); }
 async function fecharMonta(id) { const r = await pedirData('Tirar o carneiro', 'O carneiro saiu do lote em', false); if (!r) return; await api('/api/ovelhas/montas', {method: 'POST', body: {id, acao: 'fechar', fim: r.data}}); toast('Carneiro fora do lote'); carregarRepro(); atualizarAvisos(); if ($('aba-painel').classList.contains('ativa')) carregarPainel(); }
 async function excluirMonta(id) { if (!confirm('Apagar essa monta?')) return; try { await api('/api/ovelhas/montas', {method: 'POST', body: {id, acao: 'excluir'}}); carregarRepro(); } catch (e) { toast(e.message); } }
 
@@ -629,12 +754,12 @@ async function abrirParicao() {
   await carregarAnimais(); E.montasCache = (await api('/api/ovelhas/montas')).montas; E.proxBrinco = (await api('/api/ovelhas/proximo-brinco')).brinco;
   const fem = E.ativos.filter(a => a.sexo === 'F');
   $('pMae').innerHTML = fem.map(a => `<option value="${a.id}">${rotulo(a)}</option>`).join('');
-  $('pPai').innerHTML = '<option value="">Desconhecido</option>' + E.animais.filter(a => a.sexo === 'M').map(a => `<option value="${a.id}">${rotulo(a)}</option>`).join('');
+  $('pPai').innerHTML = '<option value="">Desconhecido</option>' + [...E.animais.filter(a => a.sexo === 'M'), ...E.semen].map(a => `<option value="${a.id}">${a.origem === 'semen' ? '💉 ' : ''}${rotulo(a)}</option>`).join('');
   $('pData').value = hoje(); $('pMortos').value = 0; $('pObs').value = ''; $('pCordeiros').innerHTML = ''; erroEm('pErro', ''); addCordeiro(); paiDaMonta();
   $('dlgParicao').showModal();
 }
 function paiDaMonta() {
-  const mae = +$('pMae').value; const m = E.montasCache.find(x => x.ovelhas.some(o => o.id === mae && !o.pariu));
+  const mae = +$('pMae').value; const m = E.montasCache.find(x => x.ovelhas.some(o => o.id === mae && !o.pariu && o.diag !== 'vazia'));
   E.montaDaParicao = m ? m.id : null; if (m) $('pPai').value = m.carneiro_id;
 }
 async function salvarParicao() {
