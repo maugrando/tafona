@@ -175,6 +175,7 @@ def criar_banco():
         # nome antigo de fábrica -> nome do projeto (não mexe se o Mau já tiver trocado)
         con.execute("UPDATE config SET valor = 'Projeto Borrego Tafona' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona')")
         rebanho_inicial(con)
+        compra_inicial(con)
 
 
 # Os 11 primeiros animais (dez/2026), ainda sem brinco: códigos provisórios por lote.
@@ -200,6 +201,35 @@ def rebanho_inicial(con):
                            VALUES (?,?,?,?,?,'comprado',?,?,?)""",
                         (brinco, nome, sexo, "Hampshire Down", nasc, hoje(), sangue, obs))
     con.execute("INSERT INTO config (chave, valor) VALUES ('rebanho_inicial', ?)", (hoje(),))
+
+
+# Valores da compra (dez/2026). Acha cada animal pelo lote na observação (vale mesmo se o código já virou brinco).
+COMPRA_INICIAL = [("Lote Carneiro.%", 2500), ("Lote Campeã.%", 1300), ("Lote F5.%", 1300), ("Lote Definidas.%", 1000)]
+FRETE_INICIAL = 1500
+
+
+def compra_inicial(con):
+    if con.execute("SELECT 1 FROM config WHERE chave='compra_inicial'").fetchone():
+        return
+    animais = []
+    for lote, valor in COMPRA_INICIAL:
+        for r in con.execute("SELECT id, brinco, entrada FROM animais WHERE obs LIKE ? AND origem='comprado'", (lote,)).fetchall():
+            animais.append((r, valor))
+    if not animais:            # banco sem o rebanho inicial: não faz nada
+        con.execute("INSERT INTO config (chave, valor) VALUES ('compra_inicial', ?)", (hoje(),))
+        return
+    for r, valor in animais:
+        if con.execute("SELECT valor_compra FROM animais WHERE id=?", (r["id"],)).fetchone()[0]:
+            continue           # o Mau já preencheu na ficha
+        con.execute("UPDATE animais SET valor_compra=? WHERE id=?", (valor, r["id"]))
+        con.execute("DELETE FROM lancamentos WHERE origem=?", (f"animal:{r['id']}",))
+        con.execute("INSERT INTO lancamentos (data, tipo, categoria, descricao, valor, animal_id, origem) VALUES (?,?,?,?,?,?,?)",
+                    (r["entrada"] or hoje(), "despesa", "Animais", f"Compra do animal {r['brinco']}", valor, r["id"], f"animal:{r['id']}"))
+    if not con.execute("SELECT 1 FROM lancamentos WHERE origem='compra_inicial:frete'").fetchone():
+        data = animais[0][0]["entrada"] or hoje()
+        con.execute("INSERT INTO lancamentos (data, tipo, categoria, descricao, valor, animal_id, origem) VALUES (?,?,?,?,?,?,?)",
+                    (data, "despesa", "Frete", f"Frete da compra dos {len(animais)} primeiros animais", FRETE_INICIAL, None, "compra_inicial:frete"))
+    con.execute("INSERT INTO config (chave, valor) VALUES ('compra_inicial', ?)", (hoje(),))
 
 
 # ---------------------------------------------------------------- utilidades
