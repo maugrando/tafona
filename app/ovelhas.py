@@ -38,7 +38,7 @@ DESMAME_DIAS = (60, 90)      # janela de desmame do cordeiro
 SEPARAR_MACHO_MESES = 4      # borrego inteiro começa a cobrir: separar das fêmeas
 HORA_PUSH = 7                # aviso diário no celular
 IDADE_PUBERDADE_MESES = 7    # a partir daí a borrega pode emprenhar e entra nos alertas
-CATEGORIAS_DESPESA = ["Animais", "Sêmen e inseminação", "Ração e grão", "Sal mineral", "Medicamentos e vacinas", "Cerca e estrutura",
+CATEGORIAS_DESPESA = ["Animais", "Ração e grão", "Sal mineral", "Medicamentos e vacinas", "Cerca e estrutura",
                       "Brincos e identificação", "Mão de obra", "Frete", "Outros"]
 CATEGORIAS_RECEITA = ["Venda de animal", "Venda de lã", "Outros"]
 # Grau de sangue Hampshire Down: fração 0..1. Absorvente: F1 = 1/2, F2 = 3/4, F3 = 7/8, F4 = 15/16, F5 = 31/32 (PC).
@@ -161,7 +161,6 @@ def criar_banco():
             con.execute("ALTER TABLE animais ADD COLUMN desmame TEXT")   # data do desmame (cordeiro nascido aqui)
         if "sangue" not in colunas:
             con.execute("ALTER TABLE animais ADD COLUMN sangue REAL")    # fração Hampshire Down 0..1 (NULL = não sei)
-        # origem 'semen' + status 'semen' = reprodutor de sêmen (banco de sêmen), fora do rebanho
         col_m = {r["name"] for r in con.execute("PRAGMA table_info(montas)")}
         if "tipo" not in col_m:
             con.execute("ALTER TABLE montas ADD COLUMN tipo TEXT NOT NULL DEFAULT 'monta'")   # monta | ia
@@ -432,14 +431,12 @@ async def salvar_animal(req: Request):
         "nascimento": data_ok(b.get("nascimento"), obrigatoria=False),
         "pai_id": b.get("pai_id") or None,
         "mae_id": b.get("mae_id") or None,
-        "origem": b.get("origem") if b.get("origem") in ("nascido", "semen") else "comprado",
+        "origem": "nascido" if b.get("origem") == "nascido" else "comprado",
         "entrada": data_ok(b.get("entrada"), obrigatoria=False),
         "valor_compra": num(b.get("valor_compra"), None) if b.get("valor_compra") not in (None, "") else None,
         "obs": texto(b.get("obs"), 500),
         "sangue": sangue_ok(b.get("sangue")),
     }
-    if campos["origem"] == "semen":
-        campos.update(sexo="M", status="semen", entrada=None, valor_compra=None, pai_id=None, mae_id=None)
     if campos["sexo"] not in ("F", "M"):
         raise HTTPException(400, "sexo inválido")
     with closing(db()) as con, con:
@@ -563,8 +560,6 @@ def _montas(con):
                       (SELECT COUNT(*) FROM paricoes p WHERE p.monta_id = ? AND p.mae_id = a.id) AS pariu
                       , mo.diag, mo.diag_data
                FROM monta_ovelhas mo JOIN animais a ON a.id = mo.ovelha_id WHERE mo.monta_id = ? ORDER BY a.brinco""", (m["id"], m["id"]))]
-        m["ia"] = m.get("tipo") == "ia"
-        m["carneiro_semen"] = con.execute("SELECT origem='semen' FROM animais WHERE id=?", (m["carneiro_id"],)).fetchone()[0] == 1
         ini, fim = d(m["inicio"]), d(m["fim"]) or dia()
         m["paricao_de"] = (ini + timedelta(days=GESTACAO_DIAS - 5)).isoformat()
         m["paricao_ate"] = (fim + timedelta(days=GESTACAO_DIAS + 5)).isoformat()
@@ -589,7 +584,6 @@ async def salvar_monta(req: Request):
         if b.get("id") and b.get("acao") == "excluir":
             if con.execute("SELECT COUNT(*) FROM paricoes WHERE monta_id = ?", (int(b["id"]),)).fetchone()[0]:
                 raise HTTPException(400, "essa monta já tem parições registradas")
-            con.execute("DELETE FROM lancamentos WHERE origem = ?", (f"ia:{int(b['id'])}",))
             con.execute("DELETE FROM montas WHERE id = ?", (int(b["id"]),))
             return {"montas": _montas(con)}
         if b.get("id") and b.get("acao") == "diagnostico":
@@ -601,7 +595,7 @@ async def salvar_monta(req: Request):
         carneiro = _animal_por_id(con, int(b["carneiro_id"]))
         if carneiro["sexo"] != "M":
             raise HTTPException(400, "escolha um carneiro")
-        tipo = "ia" if b.get("tipo") == "ia" or carneiro["origem"] == "semen" else "monta"
+
         ovelhas = [int(x) for x in b.get("ovelhas", [])]
         if not ovelhas:
             raise HTTPException(400, "escolha pelo menos uma ovelha")
@@ -610,18 +604,9 @@ async def salvar_monta(req: Request):
                       for o in ovelhas if classificar(parentesco(pais, carneiro["id"], o))[0] == "bloqueado"]
         if bloqueadas and not b.get("forcar"):
             raise HTTPException(400, "parentesco próximo com: " + ", ".join(bloqueadas))
-        inicio = data_ok(b.get("inicio"))
-        fim = inicio if tipo == "ia" else data_ok(b.get("fim"), False)    # IA é num dia só
-        custo = num(b.get("custo"), 0) if tipo == "ia" else 0
-        cur = con.execute("INSERT INTO montas (carneiro_id, inicio, fim, obs, tipo, custo) VALUES (?,?,?,?,?,?)",
-                          (carneiro["id"], inicio, fim, texto(b.get("obs"), 300), tipo, custo or None))
-        mid = cur.lastrowid
-        con.executemany("INSERT OR IGNORE INTO monta_ovelhas (monta_id, ovelha_id) VALUES (?,?)", [(mid, o) for o in ovelhas])
-        if custo > 0:     # sêmen + técnico + hormônios: direto em cada ovelha inseminada
-            parte = round(custo / len(ovelhas), 2)
-            for o in ovelhas:
-                con.execute("INSERT INTO lancamentos (data, tipo, categoria, descricao, valor, animal_id, origem) VALUES (?,?,?,?,?,?,?)",
-                            (inicio, "despesa", "Sêmen e inseminação", f"Inseminação com {carneiro['brinco']}", parte, o, f"ia:{mid}"))
+        cur = con.execute("INSERT INTO montas (carneiro_id, inicio, fim, obs) VALUES (?,?,?,?)",
+                          (carneiro["id"], data_ok(b.get("inicio")), data_ok(b.get("fim"), False), texto(b.get("obs"), 300)))
+        con.executemany("INSERT OR IGNORE INTO monta_ovelhas (monta_id, ovelha_id) VALUES (?,?)", [(cur.lastrowid, o) for o in ovelhas])
         return {"montas": _montas(con)}
 
 
@@ -918,7 +903,7 @@ def _alertas(con, todos=False):
             sem_diag = [o["brinco"] for o in m["ovelhas"] if not o["diag"] and not o["pariu"]]
             if 30 <= dd <= 90 and sem_diag:
                 _aviso(av, f"diagnostico:{m['id']}", "medio" if dd <= 60 else "baixo", "monta",
-                       f"Diagnóstico de gestação ({'IA' if m['ia'] else 'monta'} com {m['carneiro_brinco']} em {fmt_data(m['fim'])}): "
+                       f"Diagnóstico de gestação (monta com {m['carneiro_brinco']}, carneiro saiu em {fmt_data(m['fim'])}): "
                        f"ultrassom em {', '.join(sem_diag)}", None, "diagnostico", "Registrar resultado", m["id"])
         for o in m["ovelhas"]:
             if o["pariu"]:
@@ -926,7 +911,7 @@ def _alertas(con, todos=False):
             if o["diag"] == "vazia":
                 if (hj - d(o["diag_data"] or m["inicio"])).days <= 60:
                     _aviso(av, f"repassar:{m['id']}:{o['id']}", "medio", "monta",
-                           f"{o['brinco']}: vazia na {'IA' if m['ia'] else 'monta'} de {fmt_data(m['inicio'])}. Repassar (carneiro ou nova IA)",
+                           f"{o['brinco']}: vazia na monta de {fmt_data(m['inicio'])}. Repassar no carneiro ou descartar",
                            o["id"], "ficha", "Abrir ficha", None, manual=True)
                 continue
             if de - timedelta(days=40) <= hj < de:
@@ -1044,8 +1029,8 @@ def refinamento():
             rot = sangue_txt(f["sangue"]).split(" · ")[0] if f["sangue"] is not None else "Não sei"
             dist[rot] = dist.get(rot, 0) + 1
         ordem = sorted(adultas, key=lambda f: (f["sangue"] is not None, f["sangue"] or 0, -(f["idade_meses"] or 0)))
-        machos = [m for m in (_animal_dict(r) for r in con.execute("SELECT * FROM animais WHERE sexo='M' AND status IN ('ativo','semen') ORDER BY status, brinco"))
-                  if m["status"] == "semen" or (m["idade_meses"] or 99) >= IDADE_PUBERDADE_MESES]
+        machos = [m for m in (_animal_dict(r) for r in con.execute("SELECT * FROM animais WHERE sexo='M' AND status='ativo' ORDER BY brinco"))
+                  if (m["idade_meses"] or 99) >= IDADE_PUBERDADE_MESES]
         return {
             "femeas": len(adultas),
             "media": round(sum(f["sangue"] for f in com) / len(com), 4) if com else None,
@@ -1053,18 +1038,9 @@ def refinamento():
             "distribuicao": [{"grau": k, "n": v} for k, v in sorted(dist.items(), key=lambda x: x[0])],
             "descarte": [{"id": f["id"], "brinco": f["brinco"], "sangue_txt": f["sangue_txt"] or "não sei", "idade": f["idade"],
                           "cordeiros": f["cordeiros"]} for f in ordem[:10]],
-            "reprodutores": [{"id": m["id"], "brinco": m["brinco"], "nome": m["nome"], "semen": m["status"] == "semen",
+            "reprodutores": [{"id": m["id"], "brinco": m["brinco"], "nome": m["nome"],
                               "sangue_txt": m["sangue_txt"]} for m in machos],
         }
-
-
-@router.get("/api/ovelhas/semen")
-def semen():
-    with closing(db()) as con:
-        rows = con.execute("""SELECT a.*, (SELECT COUNT(*) FROM monta_ovelhas mo JOIN montas m ON m.id=mo.monta_id WHERE m.carneiro_id=a.id) AS inseminadas,
-                                     (SELECT COUNT(*) FROM animais f WHERE f.pai_id=a.id) AS filhos
-                              FROM animais a WHERE a.origem='semen' ORDER BY a.brinco""")
-        return {"semen": [_animal_dict(r) for r in rows]}
 
 
 def fmt_data(s):
@@ -1137,7 +1113,7 @@ def exportar():
             "animais": """SELECT a.id, a.brinco, a.nome, a.sexo, a.raca, a.nascimento, p.brinco AS pai, m.brinco AS mae, a.origem, a.entrada,
                                  a.valor_compra, a.sangue, a.desmame, a.status, a.saida, a.valor_saida, a.motivo_saida, a.obs
                           FROM animais a LEFT JOIN animais p ON p.id=a.pai_id LEFT JOIN animais m ON m.id=a.mae_id ORDER BY a.brinco""",
-            "montas": """SELECT mo.id, mo.tipo, c.brinco AS carneiro, mo.inicio, mo.fim, mo.custo, group_concat(o.brinco, ' ') AS ovelhas, mo.obs
+            "montas": """SELECT mo.id, c.brinco AS carneiro, mo.inicio, mo.fim, group_concat(o.brinco, ' ') AS ovelhas, mo.obs
                          FROM montas mo JOIN animais c ON c.id=mo.carneiro_id LEFT JOIN monta_ovelhas x ON x.monta_id=mo.id
                          LEFT JOIN animais o ON o.id=x.ovelha_id GROUP BY mo.id ORDER BY mo.inicio""",
             "paricoes": """SELECT p.id, p.data, m.brinco AS mae, c.brinco AS pai, p.vivos, p.mortos, p.obs FROM paricoes p
