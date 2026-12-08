@@ -174,6 +174,32 @@ def criar_banco():
             con.execute("INSERT OR IGNORE INTO config (chave, valor) VALUES (?, ?)", (chave, valor))
         # nome antigo de fábrica -> nome do projeto (não mexe se o Mau já tiver trocado)
         con.execute("UPDATE config SET valor = 'Projeto Borrego Tafona' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona')")
+        rebanho_inicial(con)
+
+
+# Os 11 primeiros animais (dez/2026), ainda sem brinco: códigos provisórios por lote.
+# Entra uma vez só, e só se o banco ainda não tiver nenhum animal.
+REBANHO_INICIAL = (
+    [("CARN-1", None, "M", "2025-12-01", 1.0,
+      "Lote Carneiro. Filho de PO, sem registro, tratado como puro. 2 dentes. Nascimento aproximado (fechando 1 ano em dez/2026).")]
+    + [("CAMP-1", "Filha do Grande Campeão", "F", "2024-08-01", 31 / 32,
+        "Lote Campeã. Filha do grande campeão brasileiro. Mais de 5 gerações (F5). 1 cria antes da compra. Nascimento estimado.")]
+    + [(f"F5-{i}", None, "F", "2023-08-01", 31 / 32,
+        "Lote F5. Mais de 5 gerações. 2 crias antes da compra. Nascimento estimado.") for i in range(1, 5)]
+    + [(f"DEF-{i}", None, "F", None, 0.75,
+        "Lote Definidas. Linhagem desconhecida, tipo racial definido. Grau estimado F2 (75%). Idade desconhecida.") for i in range(1, 6)]
+)
+
+
+def rebanho_inicial(con):
+    if con.execute("SELECT 1 FROM config WHERE chave='rebanho_inicial'").fetchone():
+        return
+    if not con.execute("SELECT 1 FROM animais LIMIT 1").fetchone():
+        for brinco, nome, sexo, nasc, sangue, obs in REBANHO_INICIAL:
+            con.execute("""INSERT INTO animais (brinco, nome, sexo, raca, nascimento, origem, entrada, sangue, obs)
+                           VALUES (?,?,?,?,?,'comprado',?,?,?)""",
+                        (brinco, nome, sexo, "Hampshire Down", nasc, hoje(), sangue, obs))
+    con.execute("INSERT INTO config (chave, valor) VALUES ('rebanho_inicial', ?)", (hoje(),))
 
 
 # ---------------------------------------------------------------- utilidades
