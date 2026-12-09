@@ -928,23 +928,36 @@ def _alertas(con, todos=False):
     """Avisos e tarefas de manejo. Filtra os marcados como feitos e os adiados (salvo todos=True)."""
     av = []
     hj = dia()
-    # --- sanidade com data marcada (repetição)
+    # --- sanidade com data marcada (repetição): um aviso por aplicação (tipo + data), avisando 7 dias antes
     rows = con.execute("""SELECT s.animal_id, a.brinco, s.tipo, MAX(s.proxima) AS proxima
                           FROM sanidade s JOIN animais a ON a.id = s.animal_id
                           WHERE a.status='ativo' AND s.proxima IS NOT NULL GROUP BY s.animal_id, s.tipo""").fetchall()
+    n_ativos = con.execute("SELECT COUNT(*) FROM animais WHERE status='ativo'").fetchone()[0]
+    grupos = {}
     for r in rows:
         ultima = con.execute("SELECT MAX(data) FROM sanidade WHERE animal_id=? AND tipo=?", (r["animal_id"], r["tipo"])).fetchone()[0]
         if ultima >= r["proxima"]:
             continue
-        falta = (d(r["proxima"]) - hj).days
-        chave = f"san:{r['animal_id']}:{r['tipo']}:{r['proxima']}"
+        g = grupos.setdefault((r["tipo"], r["proxima"]), {"ids": [], "brincos": []})
+        g["ids"].append(r["animal_id"]); g["brincos"].append(r["brinco"])
+        if "produto" not in g:
+            g["produto"] = con.execute("SELECT produto FROM sanidade WHERE animal_id=? AND tipo=? AND proxima=? ORDER BY id DESC LIMIT 1",
+                                       (r["animal_id"], r["tipo"], r["proxima"])).fetchone()[0]
+    for (tipo, proxima), g in sorted(grupos.items(), key=lambda x: x[0][1]):
+        falta = (d(proxima) - hj).days
+        if falta > 7:
+            continue
+        quem = f"rebanho todo ({len(g['ids'])})" if len(g["ids"]) == n_ativos and n_ativos > 1 else ", ".join(sorted(g["brincos"]))
+        nome = tipo + (f" ({g['produto']})" if g.get("produto") else "")
         if falta < 0:
-            _aviso(av, chave, "alto" if -falta > 15 else "medio", "sanidade", f"{r['brinco']}: {r['tipo']} vencido há {-falta} dia(s)",
-                   r["animal_id"], "sanidade", f"Aplicar {r['tipo'].lower()}", r["tipo"])
+            nivel, quando = ("alto" if -falta > 15 else "medio"), f"vencido há {-falta} dia(s)"
         elif falta == 0:
-            _aviso(av, chave, "medio", "sanidade", f"{r['brinco']}: {r['tipo']} vence hoje", r["animal_id"], "sanidade", f"Aplicar {r['tipo'].lower()}", r["tipo"])
-        elif falta <= 7:
-            _aviso(av, chave, "baixo", "sanidade", f"{r['brinco']}: {r['tipo']} em {falta} dia(s)", r["animal_id"], "sanidade", f"Aplicar {r['tipo'].lower()}", r["tipo"])
+            nivel, quando = "medio", "vence hoje"
+        else:
+            nivel, quando = "medio", f"em {falta} dia(s), {fmt_data(proxima)}"
+        a = {"chave": f"san:{tipo}:{proxima}", "nivel": nivel, "tipo": "sanidade", "texto": f"{nome}: {quem}, {quando}",
+             "animal_id": None, "animais": g["ids"], "produto": g.get("produto"), "acao": "sanidade", "rotulo": f"Aplicar {tipo.lower()}", "ref": tipo, "manual": False}
+        av.append(a)
     # --- Famacha 4 ou 5 na última avaliação, sem vermífugo depois dela
     for r in con.execute("""SELECT a.brinco, s.animal_id, s.famacha, s.data FROM sanidade s JOIN animais a ON a.id=s.animal_id
                             WHERE s.tipo='Famacha' AND a.status='ativo'

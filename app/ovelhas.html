@@ -129,6 +129,7 @@
   ::placeholder { color:#b0aa9a; }
   .duas { align-items:end; } .duas > * { min-width:0; }
   .kpis { grid-template-columns: repeat(3, 1fr); gap:8px; }
+  #kpis, #kpisCustos { margin-bottom:12px; }
   .kpis.dinheiro { grid-template-columns: 1fr 1fr; }
   .kpi { padding:10px 6px; min-width:0; } .kpi .n { font-size:26px; line-height:1.15; }
   .kpi .n.din { font-size: clamp(15px, 4.7vw, 20px); white-space:nowrap; } .kpi .r { font-size:12.5px; }
@@ -298,7 +299,7 @@
         <li><b>Chegou animal:</b> <b>+ Animal</b> no topo. Brinco, sexo, nascimento (pode ser aproximado), de onde veio e o valor pago. O valor vira despesa sozinho.</li>
         <li><b>Hora de cruzar:</b> aba <b>Reprodução</b>, toque no carneiro. Cada ovelha aparece com uma bolinha: verde pode, laranja é melhor evitar, vermelha não pode (filha, mãe, irmã). Depois <b>Soltar o carneiro</b> com as escolhidas e a data. O app calcula a parição para 150 dias.</li>
         <li><b>Nasceu cordeiro:</b> <b>Registrar parição</b>: mãe, data, brinco e sexo de cada cordeiro vivo. Eles já entram no rebanho com pai e mãe certos.</li>
-        <li><b>Vacina, vermífugo, Famacha:</b> aba <b>Sanidade</b>, escolha o tipo, os animais e o custo total. O app rateia e, se você disser em quantos dias repete (botões 15, 30, 45…), avisa quando vencer. Ele lembra o produto, a dose e a repetição da última vez de cada tipo. O histórico mostra uma linha por aplicação, com <b>apagar</b> se errou. Famacha 4 ou 5 vira aviso vermelho.</li>
+        <li><b>Vacina, vermífugo, Famacha:</b> aba <b>Sanidade</b>, escolha o tipo, os animais e o custo total. O app rateia e, se você disser em quantos dias repete (botões 15, 30, 45…), avisa quando vencer. Ele lembra o produto, a dose e a repetição da última vez de cada tipo. O histórico mostra uma linha por aplicação, com <b>apagar</b> se errou. Famacha 4 ou 5 vira aviso vermelho. A próxima dose aparece nos avisos 7 dias antes, num aviso só para todos os animais daquela aplicação.</li>
         <li><b>Pesar:</b> aba <b>Mais</b>, pesagem em lote: uma data, um peso por animal.</li>
         <li><b>Gastou ou vendeu:</b> aba <b>Custos</b>. Ração, sal e cerca entram sem animal e são rateados. Remédio de um animal só entra com o animal.</li>
         <li><b>Saiu animal:</b> abra a ficha dele e toque em <b>Dar baixa</b> (vendido, abatido ou morto). Venda vira receita.</li>
@@ -557,7 +558,7 @@ async function estadoAviso(i, acao) {
 }
 async function acaoAviso(i) {
   const a = E.avisos[i];
-  if (a.acao === 'sanidade') return irSanidade(a.ref, a.animal_id);
+  if (a.acao === 'sanidade') { await irSanidade(a.ref, a.animais || a.animal_id); if (a.produto) $('sanProduto').value = a.produto; return; }
   if (a.acao === 'tirar_carneiro') return fecharMonta(a.ref);
   if (a.acao === 'paricao') { await abrirParicao(); if (a.animal_id) { $('pMae').value = a.animal_id; paiDaMonta(); } return; }
   if (a.acao === 'desmame') return abrirDesmame(a.animal_id);
@@ -568,7 +569,7 @@ async function acaoAviso(i) {
 async function irSanidade(tipo, animalId) {
   if (tipo) { E.sanTipo = tipo; E.famacha = null; }
   await aba('sanidade', document.querySelectorAll('.tab')[3]);
-  if (animalId) { const c = $('chipsSanAnimais').querySelector(`[data-id="${animalId}"]`); if (c) c.classList.add('sel'); }
+  if (animalId) for (const id of [].concat(animalId)) { const c = $('chipsSanAnimais').querySelector(`[data-id="${id}"]`); if (c) c.classList.add('sel'); }
   else selTodos('chipsSanAnimais');
   $('famachaBox').style.display = E.sanTipo === 'Famacha' ? 'block' : 'none'; lembrarSan();
   $('aba-sanidade').scrollIntoView();
