@@ -8,6 +8,11 @@
 <link rel="icon" href="/ovelhas/ovelha.png?v=5">
 <link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=5">
 <meta name="theme-color" content="#2a422d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Borrego Tafona">
+<meta name="format-detection" content="telephone=no">
 <style>
   :root { --verde:#2a422d; --verde2:#4b6b3f; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -102,6 +107,49 @@
   .diag { font-size:13px; font-weight:800; }
   #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:110px; background:#222; color:#fff; padding:12px 18px; border-radius:12px; font-size:16px; display:none; z-index:20; max-width:90vw; text-align:center; }
   .link { color:var(--verde); font-weight:700; text-decoration:underline; background:none; border:0; font-size:15px; padding:0; }
+
+  /* ===== celular / iPhone ===== */
+  html { -webkit-text-size-adjust:100%; background:var(--creme); }
+  html:has(dialog[open]) { overflow:hidden; }
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); overflow-x:hidden; }
+  button, input, select, textarea { font-family:inherit; margin:0; touch-action:manipulation; }
+  button { color:#1d1d1d; cursor:pointer; }
+  .b.p, .b.v, .ok, .perigo, .chip.sel, .al .acs button.pri { color:#fff; }
+  .sino { color:#fff; } .btn-top, .link { color:var(--verde); } .tab { color:#777; } .tab.ativa { color:var(--verde); }
+  header { padding: calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 12px calc(14px + env(safe-area-inset-left)); }
+  .titulo { min-width:0; } .titulo span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .btn-top { white-space:nowrap; flex-shrink:0; }
+  main { padding: 12px calc(12px + env(safe-area-inset-right)) 12px calc(12px + env(safe-area-inset-left)); }
+  input, select, textarea { font-size:17px; color:#1d1d1d; min-height:50px; min-width:0; -webkit-appearance:none; appearance:none; }
+  input[type=date] { display:block; text-align:left; }
+  input[type=date]::-webkit-date-and-time-value { text-align:left; }
+  select { padding-right:36px; text-overflow:ellipsis; background-repeat:no-repeat; background-position:right 12px center; background-size:14px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6b6b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--verde2); }
+  ::placeholder { color:#b0aa9a; }
+  .duas { align-items:end; } .duas > * { min-width:0; }
+  .kpis { grid-template-columns: repeat(3, 1fr); gap:8px; }
+  .kpis.dinheiro { grid-template-columns: 1fr 1fr; }
+  .kpi { padding:10px 6px; min-width:0; } .kpi .n { font-size:26px; line-height:1.15; }
+  .kpi .n.din { font-size: clamp(15px, 4.7vw, 20px); white-space:nowrap; } .kpi .r { font-size:12.5px; }
+  .chip { padding:9px 13px; } .chip small { font-weight:600; opacity:.8; }
+  .chip.mini { padding:5px 12px; font-size:14px; }
+  .rodape { padding: 5px calc(4px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left)); }
+  .tab { font-size:11px; min-width:0; padding:5px 0 4px; letter-spacing:-.1px; white-space:nowrap; }
+  .it[onclick], tr[onclick] { cursor:pointer; }
+  .it .acs { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  .it .tx b { overflow-wrap:anywhere; } .it .tx small b { font-size:inherit; color:#444; }
+  .cord { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; align-items:center; }
+  .cord .cBrinco { flex:1 1 110px; } .cord .cKg { flex:0 0 76px; width:76px; } .cord .chip { padding:9px 12px; }
+  .rotulo-linha { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:12px 0 4px; font-size:14px; color:var(--cinza); }
+  dialog { width:100%; max-width:560px; margin:auto auto 0; border-radius:20px 20px 0 0; max-height:92vh; max-height:92dvh;
+    padding:18px 16px 0; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; color:#1d1d1d; }
+  dialog .acoes { position:sticky; bottom:0; background:#fff; margin:16px -16px 0; padding:10px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -6px 10px -8px #0003; }
+  dialog[open] { animation: sobe .18s ease-out; }
+  @keyframes sobe { from { transform: translateY(24px); opacity:.6; } }
+  @media (min-width:700px) { dialog { margin:auto; border-radius:16px; } }
+  button:focus { outline:none; }
+  #toast { top: calc(env(safe-area-inset-top) + 70px); bottom:auto; z-index:50; box-shadow:0 4px 14px #0004; }
 </style>
 </head>
 <body>
@@ -174,21 +222,23 @@
       <div class="chips" id="chipsTipo"></div>
       <div class="duas">
         <div><label>Data</label><input type="date" id="sanData"></div>
-        <div><label>Repetir em (dias)</label><input type="number" id="sanRepete" placeholder="ex.: 30" inputmode="numeric"></div>
+        <div><label>Repetir em (dias)</label><input type="number" id="sanRepete" placeholder="não repete" inputmode="numeric"></div>
+      </div>
+      <div class="chips" style="margin:8px 0 0">
+        <button class="chip mini" onclick="setRepete(15)">15 dias</button><button class="chip mini" onclick="setRepete(30)">30</button><button class="chip mini" onclick="setRepete(45)">45</button>
+        <button class="chip mini" onclick="setRepete(180)">6 meses</button><button class="chip mini" onclick="setRepete(365)">1 ano</button><button class="chip mini" onclick="setRepete('')">não repete</button>
       </div>
       <div class="duas">
-        <div><label>Produto</label><input id="sanProduto" placeholder="ex.: Ivermectina"></div>
+        <div><label>Produto</label><input id="sanProduto" placeholder="ex.: Ripercol"></div>
         <div><label>Dose</label><input id="sanDose" placeholder="ex.: 1 ml"></div>
       </div>
-      <div class="duas">
-        <div><label>Custo total (R$)</label><input id="sanCusto" inputmode="decimal" placeholder="rateia entre os animais"></div>
-        <div id="famachaBox" style="display:none"><label>Famacha</label>
-          <div class="chips" id="chipsFamacha" style="margin:0">
-            <button class="chip" onclick="famacha(1,this)">1</button><button class="chip" onclick="famacha(2,this)">2</button>
-            <button class="chip" onclick="famacha(3,this)">3</button><button class="chip" onclick="famacha(4,this)">4</button><button class="chip" onclick="famacha(5,this)">5</button>
-          </div></div>
-      </div>
-      <label>Animais <button class="link" onclick="selTodos('chipsSanAnimais')">todos</button> · <button class="link" onclick="selNenhum('chipsSanAnimais')">nenhum</button></label>
+      <label>Custo total (R$) — o app divide entre os animais</label><input id="sanCusto" inputmode="decimal" placeholder="opcional">
+      <div id="famachaBox" style="display:none"><label>Nota Famacha (1 = corada, 5 = branca)</label>
+        <div class="chips" id="chipsFamacha" style="margin:0">
+          <button class="chip" onclick="famacha(1,this)">1</button><button class="chip" onclick="famacha(2,this)">2</button>
+          <button class="chip" onclick="famacha(3,this)">3</button><button class="chip" onclick="famacha(4,this)">4</button><button class="chip" onclick="famacha(5,this)">5</button>
+        </div></div>
+      <div class="rotulo-linha">Animais <button class="chip mini" onclick="selTodos('chipsSanAnimais')">Todos</button><button class="chip mini" onclick="selNenhum('chipsSanAnimais')">Nenhum</button></div>
       <div class="chips" id="chipsSanAnimais"></div>
       <div class="botoes"><button class="b p" onclick="salvarSanidade()">Registrar aplicação</button></div>
     </div>
@@ -207,7 +257,7 @@
       <button class="b p" onclick="abrirLancamento('receita')">+ Receita</button>
     </div>
     <div class="card"><h2>Por categoria</h2><div id="custosCat"></div></div>
-    <div class="card"><h2>Por animal</h2><div class="aviso">Direto = compra, venda, remédio do animal. Rateado = ração, sal, cerca e outros gastos gerais divididos por animal e por dia presente.</div><div id="custosAnimal"></div></div>
+    <div class="card"><h2>Por animal</h2><div class="aviso">Direto = compra e remédio do próprio animal. Gastos gerais = ração, sal, cerca, frete, divididos por animal e por dia na fazenda.</div><div id="custosAnimal"></div></div>
     <div class="card"><h2>Lançamentos</h2><div class="lista" id="listaLanc"></div></div>
   </section>
 
@@ -248,7 +298,7 @@
         <li><b>Chegou animal:</b> <b>+ Animal</b> no topo. Brinco, sexo, nascimento (pode ser aproximado), de onde veio e o valor pago. O valor vira despesa sozinho.</li>
         <li><b>Hora de cruzar:</b> aba <b>Reprodução</b>, toque no carneiro. Cada ovelha aparece com uma bolinha: verde pode, laranja é melhor evitar, vermelha não pode (filha, mãe, irmã). Depois <b>Soltar o carneiro</b> com as escolhidas e a data. O app calcula a parição para 150 dias.</li>
         <li><b>Nasceu cordeiro:</b> <b>Registrar parição</b>: mãe, data, brinco e sexo de cada cordeiro vivo. Eles já entram no rebanho com pai e mãe certos.</li>
-        <li><b>Vacina, vermífugo, Famacha:</b> aba <b>Sanidade</b>, escolha o tipo, os animais e o custo total. O app rateia e, se você disser em quantos dias repete, avisa quando vencer. Famacha 4 ou 5 vira aviso vermelho.</li>
+        <li><b>Vacina, vermífugo, Famacha:</b> aba <b>Sanidade</b>, escolha o tipo, os animais e o custo total. O app rateia e, se você disser em quantos dias repete (botões 15, 30, 45…), avisa quando vencer. Ele lembra o produto, a dose e a repetição da última vez de cada tipo. O histórico mostra uma linha por aplicação, com <b>apagar</b> se errou. Famacha 4 ou 5 vira aviso vermelho.</li>
         <li><b>Pesar:</b> aba <b>Mais</b>, pesagem em lote: uma data, um peso por animal.</li>
         <li><b>Gastou ou vendeu:</b> aba <b>Custos</b>. Ração, sal e cerca entram sem animal e são rateados. Remédio de um animal só entra com o animal.</li>
         <li><b>Saiu animal:</b> abra a ficha dele e toque em <b>Dar baixa</b> (vendido, abatido ou morto). Venda vira receita.</li>
@@ -312,7 +362,7 @@
   <div class="acoes"><button class="nao" onclick="fechar('dlgAnimal')">Cancelar</button><button class="ok" onclick="salvarAnimal()">Salvar</button></div>
 </dialog>
 
-<dialog id="dlgFicha"><div id="fichaConteudo"></div></dialog>
+<dialog id="dlgFicha" onclick="if(event.target===this)this.close()"><div id="fichaConteudo"></div></dialog>
 
 <dialog id="dlgBaixa">
   <h2>Dar baixa</h2>
@@ -330,7 +380,7 @@
   <p id="montaResumo" style="font-size:16px"></p>
   <div class="duas" id="mBoxMonta">
     <div><label id="mLblInicio">Entrou no lote</label><input type="date" id="mInicio"></div>
-    <div id="mBoxFim"><label>Sai do lote (pode deixar em branco)</label><input type="date" id="mFim"></div>
+    <div id="mBoxFim"><label>Sai do lote (opcional)</label><input type="date" id="mFim"></div>
   </div>
   <label>Observação</label><input id="mObs">
   <div class="erro" id="mErro" style="display:none"></div>
@@ -361,7 +411,7 @@
   </div>
   <label>Categoria</label><div class="chips" id="lCats"></div>
   <label>Descrição</label><input id="lDesc" maxlength="200">
-  <label>Animal (deixe "Rebanho todo" para ração, sal, cerca…)</label><select id="lAnimal"></select>
+  <label>De qual animal? (ração, sal e cerca: rebanho todo)</label><select id="lAnimal"></select>
   <div class="erro" id="lErro" style="display:none"></div>
   <div class="acoes"><button class="nao" onclick="fechar('dlgLanc')">Cancelar</button><button class="ok" onclick="salvarLancamento()">Salvar</button></div>
 </dialog>
@@ -390,22 +440,32 @@
 const E = {animais: [], ativos: [], config: {}, carneiroSel: null, cruz: null, sanTipo: 'Vermífugo', famacha: null,
            filtroRebanho: 'ativos', lancTipo: 'despesa', lancCat: null, animalEdit: null, baixaStatus: null, baixaId: null, montasCache: []};
 const $ = id => document.getElementById(id);
-const hoje = () => new Date().toISOString().slice(0,10);
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };   // data do celular, não UTC
 const fd = s => s ? `${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}` : '';
 const R$ = v => (v == null ? 0 : v).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
 const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sexoIc = a => a.sexo === 'M' ? '♂' : '♀';
 const rotulo = a => esc(a.brinco) + (a.nome ? ' · ' + esc(a.nome) : '');
 
+const emVoo = new Set();
 async function api(url, opts) {
-  const r = await fetch(url, opts ? {headers: {'Content-Type':'application/json'}, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined} : undefined);
+  const corpo = opts && opts.body ? JSON.stringify(opts.body) : undefined, chave = opts ? (opts.method || '') + url + (corpo || '') : null;
+  if (chave && emVoo.has(chave)) throw new Error('Já estou salvando, aguarde');     // toque duplo com sinal fraco
+  if (chave) emVoo.add(chave);
+  let r;
+  try { r = await fetch(url, opts ? {headers: {'Content-Type':'application/json'}, ...opts, body: corpo} : undefined); }
+  catch (_) { toast('Sem conexão. Tente de novo.'); throw new Error('Sem conexão. Tente de novo.'); }
+  finally { if (chave) emVoo.delete(chave); }
   if (r.status === 401 || r.status === 403) { location.reload(); throw new Error('acesso'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'erro');
   return j;
 }
-function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 2600); }
+function toast(m) { const t = $('toast'); (document.querySelector('dialog[open]') || document.body).appendChild(t); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 2600); }
 function fechar(id) { $(id).close(); }
+// ao abrir uma janela: começa do topo e sem teclado pulando sozinho
+const _abrir = HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal = function () { _abrir.call(this); this.scrollTop = 0; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); };
 function erroEm(id, m) { const e = $(id); e.textContent = m; e.style.display = m ? 'block' : 'none'; }
 function selTodos(id) { $(id).querySelectorAll('.chip').forEach(c => c.classList.add('sel')); }
 function selNenhum(id) { $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); }
@@ -454,16 +514,18 @@ async function carregarPainel() {
   const p = await api('/api/ovelhas/painel');
   const c = p.contagem;
   $('kpis').innerHTML = [
-    [c.total, 'no rebanho'], [c.ovelhas, 'ovelhas'], [c.carneiros, 'carneiros'],
+    [c.total, 'no rebanho'], [c.ovelhas, 'ovelhas'], [c.carneiros, c.carneiros === 1 ? 'carneiro' : 'carneiros'],
     [c.borregas + c.borregos, 'borregos(as)'], [c.cordeiros, 'cordeiros'],
-    [p.paricoes_ano.vivos, `nascidos em ${p.ano}`],
+    [p.paricoes_ano.vivos, `nascidos ${p.ano}`],
   ].map(([n, r]) => `<div class="kpi"><div class="n">${n}</div><div class="r">${r}</div></div>`).join('');
   desenharAvisos(p.alertas); atualizarBolinha(p.pendentes);
-  $('proxParicoes').innerHTML = p.proximas_paricoes.length ? p.proximas_paricoes.map(x =>
-    `<div class="al baixo"><b>${esc(x.brinco)}</b> entre ${fd(x.de)} e ${fd(x.ate)} <small>(carneiro ${esc(x.carneiro)})</small></div>`).join('') : '<div class="vazio">Nenhuma monta aberta.</div>';
+  const grupos = {};
+  for (const x of p.proximas_paricoes) { const k = x.de + x.ate + x.carneiro; (grupos[k] ||= {...x, n: 0, brincos: []}).n++; grupos[k].brincos.push(x.brinco); }
+  $('proxParicoes').innerHTML = p.proximas_paricoes.length ? Object.values(grupos).map(x =>
+    `<div class="al baixo"><b>${x.n} ovelha${x.n > 1 ? 's' : ''}</b> entre <b>${fd(x.de)}</b> e <b>${fd(x.ate)}</b><br><small style="color:var(--cinza)">carneiro ${esc(x.carneiro)} · ${x.brincos.map(esc).join(', ')}</small></div>`).join('') : '<div class="vazio">Nenhuma monta aberta.</div>';
   $('anoPainel').textContent = p.ano;
   const res = p.receita_ano - p.despesa_ano;
-  $('dinheiroPainel').innerHTML = `<div class="kpis">
+  $('dinheiroPainel').innerHTML = `<div class="kpis dinheiro">
     <div class="kpi"><div class="n neg din">${R$(p.despesa_ano)}</div><div class="r">gasto no ano</div></div>
     <div class="kpi"><div class="n din">${R$(p.receita_ano)}</div><div class="r">recebido no ano</div></div>
     <div class="kpi"><div class="n din ${res < 0 ? 'neg' : ''}">${R$(res)}</div><div class="r">resultado</div></div>
@@ -508,7 +570,8 @@ async function irSanidade(tipo, animalId) {
   await aba('sanidade', document.querySelectorAll('.tab')[3]);
   if (animalId) { const c = $('chipsSanAnimais').querySelector(`[data-id="${animalId}"]`); if (c) c.classList.add('sel'); }
   else selTodos('chipsSanAnimais');
-  $('famachaBox').style.display = E.sanTipo === 'Famacha' ? 'block' : 'none';
+  $('famachaBox').style.display = E.sanTipo === 'Famacha' ? 'block' : 'none'; lembrarSan();
+  $('aba-sanidade').scrollIntoView();
 }
 
 // ---- diálogo de data (desmame, tirar carneiro)
@@ -554,7 +617,7 @@ async function desenharRefino() {
       ${r.distribuicao.map(x => `<div class="kpi"><div class="n">${x.n}</div><div class="r">${esc(x.grau)}</div></div>`).join('')}</div>
     ${r.reprodutores.length ? `<h3>Reprodutores</h3><div class="chips">${r.reprodutores.map(m => `<span class="chip">🐏 ${esc(m.brinco)} ${m.sangue_txt ? '· ' + esc(m.sangue_txt) : '· grau ?'}</span>`).join('')}</div>` : ''}
     ${r.descarte.length ? `<h3>Ordem de descarte (menor grau primeiro)</h3>
-      <table>${r.descarte.map((f, i) => `<tr onclick="abrirFicha(${f.id})"><td>${i + 1}.</td><td><b>${esc(f.brinco)}</b></td><td>${esc(f.sangue_txt)}</td><td>${esc(f.idade || '')}</td><td class="n">${f.cordeiros} cordeiro(s)</td></tr>`).join('')}</table>
+      <table>${r.descarte.map((f, i) => `<tr onclick="abrirFicha(${f.id})"><td>${i + 1}.</td><td><b>${esc(f.brinco)}</b></td><td>${esc(f.sangue_txt)}${f.idade ? `<br><small style="color:var(--cinza)">${esc(f.idade)}</small>` : ''}</td><td class="n">${f.cordeiros} cordeiro(s)</td></tr>`).join('')}</table>
       <p style="font-size:13px;color:var(--cinza);margin:8px 0 0">Na dúvida entre duas do mesmo grau, fique com a que mais desmamou cordeiro. Cada geração com carneiro PO sobe metade do que falta: F1 50% → F2 75% → F3 87,5% → F4 94% → F5 (PC) 97%.</p>` : ''}`;
 }
 
@@ -620,10 +683,10 @@ async function abrirFicha(id) {
     <h3>Sanidade</h3>${a.sanidade.length ? `<table>${a.sanidade.map(s => `<tr><td>${fd(s.data)}</td><td><b>${esc(s.tipo)}</b>${s.famacha ? ' ' + s.famacha : ''}${s.produto ? ' · ' + esc(s.produto) : ''}${s.dose ? ' ' + esc(s.dose) : ''}<br><small style="color:var(--cinza)">${s.proxima ? 'próxima ' + fd(s.proxima) : ''}</small></td><td class="n">${s.custo ? R$(s.custo) : ''}</td><td class="n"><button class="link" onclick="excluirSanidade(${s.id},${a.id})">apagar</button></td></tr>`).join('')}</table>` : '<div class="vazio">Nada registrado.</div>'}
     ${a.sexo === 'F' ? `<h3>Parições</h3>${a.paricoes.length ? `<table>${a.paricoes.map(p => `<tr><td>${fd(p.data)}</td><td>${p.vivos} vivo(s), ${p.mortos} morto(s)</td><td>pai ${esc(p.pai_brinco || '?')}</td></tr>`).join('')}</table>` : '<div class="vazio">Nenhuma.</div>'}` : ''}
     <h3>Dinheiro</h3>
-    <div class="kpis"><div class="kpi"><div class="n neg" style="font-size:20px">${R$(a.custos.direto)}</div><div class="r">direto</div></div>
-      <div class="kpi"><div class="n neg" style="font-size:20px">${R$(a.custos.rateado)}</div><div class="r">rateado</div></div>
-      <div class="kpi"><div class="n neg" style="font-size:20px">${R$(a.custos.total)}</div><div class="r">custo total</div></div>
-      <div class="kpi"><div class="n" style="font-size:20px">${R$(a.custos.receita)}</div><div class="r">receita</div></div></div>
+    <div class="kpis dinheiro"><div class="kpi"><div class="n neg din">${R$(a.custos.direto)}</div><div class="r">direto (compra, remédio)</div></div>
+      <div class="kpi"><div class="n neg din">${R$(a.custos.rateado)}</div><div class="r">parte dos gastos gerais</div></div>
+      <div class="kpi"><div class="n neg din">${R$(a.custos.total)}</div><div class="r">custo total</div></div>
+      <div class="kpi"><div class="n din">${R$(a.custos.receita)}</div><div class="r">receita</div></div></div>
     <div class="acoes"><button class="nao" onclick="fechar('dlgFicha')">Fechar</button></div>`;
   $('dlgFicha').showModal();
 }
@@ -644,14 +707,15 @@ async function carregarRepro() {
   await carregarAnimais();
   const carneiros = E.ativos.filter(a => a.sexo === 'M');
   $('chipsCarneiros').innerHTML = carneiros.length ? carneiros.map(c => `<button class="chip ${E.carneiroSel === c.id ? 'sel' : ''}" onclick="escolherCarneiro(${c.id})">🐏 ${rotulo(c)} <small>${c.idade || ''}${c.sangue_txt ? ' · ' + esc(c.sangue_txt.split(' · ')[0]) : ''}</small></button>`).join('') : '<div class="vazio">Cadastre um carneiro.</div>';
+  if (!E.carneiroSel && carneiros.length === 1) E.carneiroSel = carneiros[0].id;     // um carneiro só: já vem escolhido
   if (E.carneiroSel && carneiros.some(c => c.id === E.carneiroSel)) await escolherCarneiro(E.carneiroSel); else { $('cruzamento').innerHTML = ''; $('btnMonta').disabled = true; }
   const m = await api('/api/ovelhas/montas'); E.montasCache = m.montas;
   const icDiag = o => o.pariu ? '✅ ' : o.diag === 'prenhe' ? '🤰 ' : o.diag === 'vazia' ? '⭕ ' : '';
   $('listaMontas').innerHTML = m.montas.length ? m.montas.map(x => `
     <div class="it"><div class="ic m">🐏</div><div class="tx"><b>${esc(x.carneiro_brinco)} ${x.aberta ? '<span class="pill">no lote</span>' : ''}</b>
       <small>de ${fd(x.inicio)} ${x.fim ? 'a ' + fd(x.fim) : '(ainda no lote)'} · parição ${fd(x.paricao_de)} a ${fd(x.paricao_ate)}</small>
-      <small>${x.ovelhas.map(o => icDiag(o) + esc(o.brinco)).join(', ')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div>
-      <div class="dir">${x.aberta ? `<button class="b s" onclick="fecharMonta(${x.id})">Tirar carneiro</button><br>` : ''}${!x.aberta ? `<button class="b s" onclick="abrirDiag(${x.id})">Diagnóstico</button><br>` : ''}<button class="link" onclick="excluirMonta(${x.id})">apagar</button></div></div>`).join('') : '<div class="vazio">Nenhuma monta.</div>';
+      <small>${x.ovelhas.length} ovelha(s): ${x.ovelhas.map(o => icDiag(o) + esc(o.brinco)).join(', ')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}
+      <div class="acs">${x.aberta ? `<button class="b s" onclick="fecharMonta(${x.id})">Tirar carneiro</button>` : `<button class="b s" onclick="abrirDiag(${x.id})">Diagnóstico</button>`}<button class="link" onclick="excluirMonta(${x.id})">apagar</button></div></div></div>`).join('') : '<div class="vazio">Nenhuma monta.</div>';
   const p = await api('/api/ovelhas/paricoes');
   $('listaParicoes').innerHTML = p.paricoes.length ? p.paricoes.map(x => `
     <div class="it"><div class="ic">🐑</div><div class="tx"><b>${esc(x.mae_brinco)}</b><small>${fd(x.data)} · ${x.vivos} vivo(s), ${x.mortos} morto(s) · pai ${esc(x.pai_brinco || '?')}</small>${x.obs ? `<small>${esc(x.obs)}</small>` : ''}</div></div>`).join('') : '<div class="vazio">Nenhuma parição.</div>';
@@ -702,9 +766,9 @@ async function excluirMonta(id) { if (!confirm('Apagar essa monta?')) return; tr
 let nCord = 0;
 function addCordeiro() {
   nCord++; const seq = $('pCordeiros').children.length;
-  const div = document.createElement('div'); div.className = 'duas'; div.style.marginBottom = '6px';
-  div.innerHTML = `<div><input class="cBrinco" placeholder="brinco" value="${E.sugestaoBrinco(seq)}"></div>
-    <div style="display:flex;gap:6px"><button class="chip cSexo sel" data-s="F" onclick="togSexoCord(this)">♀</button><button class="chip cSexo" data-s="M" onclick="togSexoCord(this)">♂</button><input class="cKg" placeholder="kg" inputmode="decimal" style="width:80px"><button class="chip" onclick="this.parentElement.parentElement.remove()">✕</button></div>`;
+  const div = document.createElement('div'); div.className = 'cord';
+  div.innerHTML = `<input class="cBrinco" placeholder="brinco" value="${E.sugestaoBrinco(seq)}"><input class="cKg" placeholder="kg" inputmode="decimal">
+    <button class="chip cSexo sel" data-s="F" onclick="togSexoCord(this)">♀</button><button class="chip cSexo" data-s="M" onclick="togSexoCord(this)">♂</button><button class="chip" onclick="this.parentElement.remove()">✕</button>`;
   $('pCordeiros').appendChild(div);
 }
 E.sugestaoBrinco = seq => { const m = (E.proxBrinco || '').match(/^(.*?)(\d+)$/); return m ? m[1] + String(+m[2] + seq).padStart(m[2].length, '0') : ''; };
@@ -729,21 +793,37 @@ async function salvarParicao() {
 
 // ---------------------------------------------------------------- sanidade
 const TIPOS = ['Vermífugo', 'Vacina', 'Famacha', 'Casqueamento', 'Carrapaticida/piolho', 'Vitamina/mineral', 'Outro'];
-function setTipo(t, btn) { E.sanTipo = t; $('chipsTipo').querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); $('famachaBox').style.display = t === 'Famacha' ? 'block' : 'none'; }
+// lembra produto, dose e repetição do último registro de cada tipo, para não digitar de novo
+const memSan = () => { try { return JSON.parse(localStorage.getItem('pbt_san') || '{}'); } catch (_) { return {}; } };
+function lembrarSan() { const m = memSan()[E.sanTipo] || {}; $('sanProduto').value = m.produto || ''; $('sanDose').value = m.dose || ''; $('sanRepete').value = m.repete || ''; }
+function guardarSan() { try { const m = memSan(); m[E.sanTipo] = {produto: $('sanProduto').value, dose: $('sanDose').value, repete: $('sanRepete').value}; localStorage.setItem('pbt_san', JSON.stringify(m)); } catch (_) {} }
+function setRepete(n) { $('sanRepete').value = n; }
+function setTipo(t, btn) { E.sanTipo = t; $('chipsTipo').querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); $('famachaBox').style.display = t === 'Famacha' ? 'block' : 'none'; lembrarSan(); }
 function famacha(n, btn) { E.famacha = n; $('chipsFamacha').querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); }
 async function desenharSanidade() {
   await carregarAnimais();
   $('chipsTipo').innerHTML = TIPOS.map(t => `<button class="chip ${E.sanTipo === t ? 'sel' : ''}" onclick="setTipo('${t}',this)">${t}</button>`).join('');
-  if (!$('sanData').value) $('sanData').value = hoje();
+  if (!$('sanData').value) { $('sanData').value = hoje(); lembrarSan(); }
+  $('famachaBox').style.display = E.sanTipo === 'Famacha' ? 'block' : 'none';
   $('chipsSanAnimais').innerHTML = E.ativos.map(a => `<button class="chip" data-id="${a.id}" onclick="this.classList.toggle('sel')">${sexoIc(a)} ${esc(a.brinco)}</button>`).join('');
   const j = await api('/api/ovelhas/sanidade');
-  $('listaSanidade').innerHTML = j.sanidade.length ? j.sanidade.map(s => `<div class="it"><div class="ic">💉</div><div class="tx"><b>${esc(s.brinco)} · ${esc(s.tipo)}${s.famacha ? ' ' + s.famacha : ''}</b><small>${fd(s.data)}${s.produto ? ' · ' + esc(s.produto) : ''}${s.dose ? ' ' + esc(s.dose) : ''}${s.proxima ? ' · próxima ' + fd(s.proxima) : ''}</small></div><div class="dir">${s.custo ? R$(s.custo) : ''}</div></div>`).join('') : '<div class="vazio">Nada registrado.</div>';
+  // uma linha por aplicação (não uma por animal)
+  const gr = [];
+  for (const s of j.sanidade) { const k = (s.grupo || 'id' + s.id) + '|' + (s.famacha || ''); let g = gr.find(x => x.k === k); if (!g) gr.push(g = {...s, k, brincos: [], total: 0}); g.brincos.push(s.brinco); g.total += s.custo || 0; }
+  $('listaSanidade').innerHTML = gr.length ? gr.map(s => `<div class="it"><div class="ic">💉</div><div class="tx"><b>${esc(s.tipo)}${s.famacha ? ' ' + s.famacha : ''}${s.produto ? ' · ' + esc(s.produto) : ''}${s.dose ? ' ' + esc(s.dose) : ''}</b>
+    <small>${fd(s.data)}${s.proxima ? ' · próxima <b>' + fd(s.proxima) + '</b>' : ''}${s.total ? ' · ' + R$(s.total) : ''}</small>
+    <small>${s.brincos.length === E.ativos.length && s.brincos.length > 1 ? `todos os ${s.brincos.length} animais` : `${s.brincos.length} animal(is): ${s.brincos.slice().sort().map(esc).join(', ')}`}</small>
+    ${s.grupo ? `<div class="acs"><button class="link" onclick="excluirAplicacao('${esc(s.grupo)}', ${s.famacha || 'null'})">apagar</button></div>` : ''}</div></div>`).join('') : '<div class="vazio">Nada registrado.</div>';
 }
 async function salvarSanidade() {
   const ids = selecionados('chipsSanAnimais'); if (!ids.length) return toast('Escolha os animais');
   if (E.sanTipo === 'Famacha' && !E.famacha) return toast('Escolha a nota Famacha');
   try { const r = await api('/api/ovelhas/sanidade', {method: 'POST', body: {animais: ids, tipo: E.sanTipo, data: $('sanData').value, repete_dias: $('sanRepete').value || null, produto: $('sanProduto').value, dose: $('sanDose').value, custo_total: $('sanCusto').value, famacha: E.sanTipo === 'Famacha' ? E.famacha : null}});
-    toast(`Registrado em ${r.aplicados} animal(is)`); atualizarAvisos(); $('sanCusto').value = ''; selNenhum('chipsSanAnimais'); desenharSanidade(); } catch (e) { toast(e.message); }
+    guardarSan(); toast(`Registrado em ${r.aplicados} animal(is)`); atualizarAvisos(); $('sanCusto').value = ''; selNenhum('chipsSanAnimais'); desenharSanidade(); } catch (e) { toast(e.message); }
+}
+async function excluirAplicacao(grupo, famacha) {
+  if (!confirm('Apagar essa aplicação de todos os animais dela?')) return;
+  try { await api(`/api/ovelhas/sanidade/grupo/${grupo}` + (famacha ? '?famacha=' + famacha : ''), {method: 'DELETE'}); toast('Apagado'); desenharSanidade(); atualizarAvisos(); } catch (e) { toast(e.message); }
 }
 
 // ---------------------------------------------------------------- custos
@@ -753,13 +833,14 @@ async function carregarCustos() {
   const c = await api('/api/ovelhas/custos' + (ano ? '?ano=' + ano : ''));
   const sel = $('anoCustos'); const atual = sel.value;
   sel.innerHTML = '<option value="">Desde o início</option>' + c.anos.map(a => `<option value="${a}">${a}</option>`).join(''); sel.value = atual;
-  $('kpisCustos').innerHTML = `<div class="kpi"><div class="n neg din">${R$(c.total_despesa)}</div><div class="r">gasto</div></div><div class="kpi"><div class="n din">${R$(c.total_receita)}</div><div class="r">recebido</div></div>
+  $('kpisCustos').className = 'kpis dinheiro'; $('kpisCustos').innerHTML = `<div class="kpi"><div class="n neg din">${R$(c.total_despesa)}</div><div class="r">gasto</div></div><div class="kpi"><div class="n din">${R$(c.total_receita)}</div><div class="r">recebido</div></div>
     <div class="kpi"><div class="n din ${c.resultado < 0 ? 'neg' : ''}">${R$(c.resultado)}</div><div class="r">resultado</div></div><div class="kpi"><div class="n neg din">${R$(c.custo_por_cabeca)}</div><div class="r">por cabeça ativa (${c.ativos})</div></div>`;
   $('custosCat').innerHTML = c.categorias.length ? `<table>${c.categorias.map(x => `<tr><td>${x.tipo === 'receita' ? '↑' : '↓'} ${esc(x.categoria)}</td><td class="n" style="color:${x.tipo === 'receita' ? 'var(--ok)' : 'var(--carne)'}">${R$(x.valor)}</td></tr>`).join('')}</table>` : '<div class="vazio">Nada lançado.</div>';
-  $('custosAnimal').innerHTML = c.animais.length ? `<table><tr><th>Animal</th><th class="n">Direto</th><th class="n">Rateado</th><th class="n">Total</th><th class="n">Receita</th></tr>${c.animais.map(a => `<tr onclick="abrirFicha(${a.id})"><td>${a.sexo === 'M' ? '♂' : '♀'} ${esc(a.brinco)}${a.status !== 'ativo' ? ' <small>(' + a.status + ')</small>' : ''}</td><td class="n">${R$(a.direto)}</td><td class="n">${R$(a.rateado)}</td><td class="n"><b>${R$(a.total)}</b></td><td class="n">${a.receita ? R$(a.receita) : ''}</td></tr>`).join('')}</table>` : '';
+  $('custosAnimal').innerHTML = c.animais.length ? `<div class="lista">${c.animais.map(a => `<div class="it" onclick="abrirFicha(${a.id})"><div class="tx"><b>${a.sexo === 'M' ? '♂' : '♀'} ${esc(a.brinco)}</b>${a.status !== 'ativo' ? `<span class="pill off">${a.status}</span>` : ''}
+    <small>direto ${R$(a.direto)} · gastos gerais ${R$(a.rateado)}</small></div><div class="dir" style="color:var(--carne)">${R$(a.total)}${a.receita ? `<small style="color:var(--ok)">recebeu ${R$(a.receita)}</small>` : ''}</div></div>`).join('')}</div>` : '';
   const l = await api('/api/ovelhas/lancamentos' + (ano ? '?ano=' + ano : ''));
   E.cats = {despesa: l.categorias_despesa, receita: l.categorias_receita};
-  $('listaLanc').innerHTML = l.lancamentos.length ? l.lancamentos.map(x => `<div class="it"><div class="ic">${x.tipo === 'receita' ? '💵' : '🧾'}</div><div class="tx"><b>${esc(x.categoria)}</b><small>${fd(x.data)}${x.descricao ? ' · ' + esc(x.descricao) : ''}${x.brinco ? ' · ' + esc(x.brinco) : ' · rebanho todo'}</small></div><div class="dir" style="color:${x.tipo === 'receita' ? 'var(--ok)' : 'var(--carne)'}">${R$(x.valor)}${x.origem ? '' : `<br><button class="link" onclick="excluirLanc(${x.id})">apagar</button>`}</div></div>`).join('') : '<div class="vazio">Nenhum lançamento.</div>';
+  $('listaLanc').innerHTML = l.lancamentos.length ? l.lancamentos.map(x => `<div class="it"><div class="ic">${x.tipo === 'receita' ? '💵' : '🧾'}</div><div class="tx"><b>${esc(x.categoria)}</b><small>${fd(x.data)}${x.descricao ? ' · ' + esc(x.descricao) : ''}${x.brinco ? ((x.descricao || '').includes(x.brinco) ? '' : ' · ' + esc(x.brinco)) : ' · rebanho todo'}</small></div><div class="dir" style="color:${x.tipo === 'receita' ? 'var(--ok)' : 'var(--carne)'}">${R$(x.valor)}${x.origem ? '' : `<br><button class="link" onclick="excluirLanc(${x.id})">apagar</button>`}</div></div>`).join('') : '<div class="vazio">Nenhum lançamento.</div>';
 }
 function abrirLancamento(tipo) {
   E.lancTipo = tipo; E.lancCat = null; $('lancTitulo').textContent = tipo === 'despesa' ? 'Despesa' : 'Receita';
@@ -829,7 +910,12 @@ async function salvarConfig() { E.config = await api('/api/ovelhas/config', {met
   await carregarAnimais();
   carregarPainel();
   registrarSW();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarAvisos(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return; atualizarAvisos();
+    if (document.querySelector('dialog[open]')) return;
+    const ativa = document.querySelector('.aba.ativa').id;
+    if (ativa === 'aba-painel') carregarPainel(); else if (ativa === 'aba-rebanho') desenharRebanho(); else if (ativa === 'aba-custos') carregarCustos();
+  });
 })();
 </script>
 </body>

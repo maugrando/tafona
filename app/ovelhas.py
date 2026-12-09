@@ -753,6 +753,24 @@ async def salvar_sanidade(req: Request):
         return {"ok": True, "aplicados": len(ids)}
 
 
+@router.delete("/api/ovelhas/sanidade/grupo/{grupo}")
+def excluir_aplicacao(grupo: str, famacha: int | None = None):
+    """Apaga a aplicação inteira (todos os animais do mesmo registro). Famacha: só os daquela nota."""
+    with closing(db()) as con, con:
+        if famacha is None:
+            n = con.execute("DELETE FROM sanidade WHERE grupo = ?", (grupo,)).rowcount
+        else:
+            n = con.execute("DELETE FROM sanidade WHERE grupo = ? AND famacha = ?", (grupo, famacha)).rowcount
+        if not n:
+            raise HTTPException(404)
+        resto = con.execute("SELECT COUNT(*), COALESCE(SUM(custo),0) FROM sanidade WHERE grupo = ?", (grupo,)).fetchone()
+        if resto[0] == 0:
+            con.execute("DELETE FROM lancamentos WHERE origem = ?", (f"sanidade:{grupo}",))
+        else:
+            con.execute("UPDATE lancamentos SET valor = ? WHERE origem = ?", (resto[1], f"sanidade:{grupo}"))
+        return {"ok": True, "apagados": n}
+
+
 @router.delete("/api/ovelhas/sanidade/{sid}")
 def excluir_sanidade(sid: int):
     with closing(db()) as con, con:
