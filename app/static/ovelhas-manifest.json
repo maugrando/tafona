@@ -6,9 +6,9 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3efe4",
-  "theme_color": "#2d241f",
+  "theme_color": "#ede4d3",
   "icons": [
-    {"src": "/ovelhas/ovelha.png?v=7", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-    {"src": "/ovelhas/ovelha-512.png?v=7", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "/ovelhas/ovelha.png?v=8", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "/ovelhas/ovelha-512.png?v=8", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }

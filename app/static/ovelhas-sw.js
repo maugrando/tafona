@@ -8,7 +8,7 @@ self.addEventListener('push', e => {
   const n = d.pendentes || 0;
   const tarefas = [
     self.registration.showNotification(d.titulo || 'C2M', {
-      body: d.corpo || '', icon: '/ovelhas/ovelha-512.png?v=7', badge: '/ovelhas/ovelha.png?v=7',
+      body: d.corpo || '', icon: '/ovelhas/ovelha-512.png?v=8', badge: '/ovelhas/ovelha.png?v=8',
       tag: 'ovelhas-diario', renotify: true, data: {url: d.url || '/ovelhas'}
     })
   ];
