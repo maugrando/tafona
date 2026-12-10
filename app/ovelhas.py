@@ -1374,7 +1374,7 @@ def manifesto():
 
 @router.get("/ovelhas/{arquivo}")
 def estatico(arquivo: str):
-    permitidos = {"ovelha.png", "ovelha-512.png", "marca-clara.png"}
+    permitidos = {"ovelha.png", "ovelha-512.png", "marca-escura.png"}
     if arquivo not in permitidos:
         raise HTTPException(404)
     # no-cache: o navegador sempre confere (ETag) e pega o ícone novo quando ele muda

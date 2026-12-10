@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C2M · Cabanha Duas Marias</title>
 <link rel="manifest" href="/ovelhas/manifest.json">
-<link rel="icon" href="/ovelhas/ovelha.png?v=7">
-<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=7">
-<meta name="theme-color" content="#2d241f">
+<link rel="icon" href="/ovelhas/ovelha.png?v=8">
+<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=8">
+<meta name="theme-color" content="#ede4d3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="C2M">
 <meta name="format-detection" content="telephone=no">
 <style>
-  :root { --verde:#2d241f; --verde2:#6b5546; --telha:#2d241f; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
+  :root { --verde:#2d241f; --verde2:#6b5546; --telha:#ede4d3; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: var(--creme); color:#1d1d1d; padding-bottom: 92px; }
-  header { position: sticky; top:0; z-index:5; background: var(--telha); color:#fff; padding: 10px 14px 12px; box-shadow: 0 2px 8px #0003; }
+  header { position: sticky; top:0; z-index:5; background: var(--telha); color:var(--verde); border-bottom:1px solid #d9ceb6; padding: 10px 14px 12px; box-shadow: 0 1px 6px #0001; }
   .linha { display:flex; align-items:center; gap:10px; }
   .titulo { font-weight:800; font-size:20px; flex:1; display:flex; align-items:center; gap:8px; }
   .titulo img.marca { height:40px; width:auto; }
-  .btn-top { background:#ede4d3; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
+  .btn-top { background:var(--verde); color:#ede4d3 !important; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
   main { padding: 14px; max-width: 900px; margin: 0 auto; }
   .aba { display:none; } .aba.ativa { display:block; }
   h2 { margin: 4px 0 12px; font-size: 20px; color: var(--verde); }
@@ -157,7 +157,7 @@
 
 <header>
   <div class="linha">
-    <div class="titulo"><img class="marca" src="/ovelhas/marca-clara.png?v=7" alt="C2M · Cabanha Duas Marias"><span id="tituloApp" hidden></span></div>
+    <div class="titulo"><img class="marca" src="/ovelhas/marca-escura.png?v=8" alt="C2M · Cabanha Duas Marias"><span id="tituloApp" hidden></span></div>
     <button class="sino" onclick="irAvisos()" aria-label="Avisos">🔔<span class="bolinha" id="bolinha"></span></button>
     <button class="btn-top" onclick="abrirNovoAnimal()">+ Animal</button>
   </div>
