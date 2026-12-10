@@ -20,8 +20,8 @@
   header { position: sticky; top:0; z-index:5; background: var(--telha); color:#fff; padding: 10px 14px 12px; box-shadow: 0 2px 8px #0003; }
   .linha { display:flex; align-items:center; gap:10px; }
   .titulo { font-weight:800; font-size:20px; flex:1; display:flex; align-items:center; gap:8px; }
-  .titulo img { width:36px; height:36px; border-radius:9px; box-shadow:0 0 0 1px #ffffff22; }
-  .btn-top { background:#fff; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
+  .titulo img.marca { height:40px; width:auto; }
+  .btn-top { background:#ede4d3; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
   main { padding: 14px; max-width: 900px; margin: 0 auto; }
   .aba { display:none; } .aba.ativa { display:block; }
   h2 { margin: 4px 0 12px; font-size: 20px; color: var(--verde); }
@@ -157,7 +157,7 @@
 
 <header>
   <div class="linha">
-    <div class="titulo"><img src="/ovelhas/ovelha.png?v=7" alt=""><span id="tituloApp">C2M</span></div>
+    <div class="titulo"><img class="marca" src="/ovelhas/marca-clara.png?v=7" alt="C2M · Cabanha Duas Marias"><span id="tituloApp" hidden></span></div>
     <button class="sino" onclick="irAvisos()" aria-label="Avisos">🔔<span class="bolinha" id="bolinha"></span></button>
     <button class="btn-top" onclick="abrirNovoAnimal()">+ Animal</button>
   </div>
