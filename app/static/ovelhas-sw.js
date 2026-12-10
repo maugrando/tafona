@@ -1,4 +1,4 @@
-// Projeto Borrego Tafona — service worker: recebe o aviso diário e põe a bolinha no ícone.
+// C2M · Cabanha Duas Marias — service worker: recebe o aviso diário e põe a bolinha no ícone.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
@@ -7,8 +7,8 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = {corpo: e.data && e.data.text()}; }
   const n = d.pendentes || 0;
   const tarefas = [
-    self.registration.showNotification(d.titulo || 'Borrego Tafona', {
-      body: d.corpo || '', icon: '/ovelhas/ovelha-512.png?v=5', badge: '/ovelhas/ovelha.png?v=5',
+    self.registration.showNotification(d.titulo || 'C2M', {
+      body: d.corpo || '', icon: '/ovelhas/ovelha-512.png?v=6', badge: '/ovelhas/ovelha.png?v=6',
       tag: 'ovelhas-diario', renotify: true, data: {url: d.url || '/ovelhas'}
     })
   ];

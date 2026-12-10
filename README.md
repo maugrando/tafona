@@ -1,4 +1,4 @@
-# Tafona · Rótulos
+# Tafona — apps da fazenda (etiquetas e C2M · Cabanha Duas Marias)
 
 App web de etiquetas de carneação da fazenda Tafona, impressas na NIIMBOT B1 (rolo 50×30 cortado em duas metades:
 nome do corte + data de abate). Endereço: **https://tafona.maugrando.com.br**.
