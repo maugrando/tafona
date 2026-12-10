@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>C2M · Cabanha Duas Marias</title>
 <link rel="manifest" href="/ovelhas/manifest.json">
-<link rel="icon" href="/ovelhas/ovelha.png?v=6">
-<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=6">
-<meta name="theme-color" content="#b75138">
+<link rel="icon" href="/ovelhas/ovelha.png?v=7">
+<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=7">
+<meta name="theme-color" content="#2d241f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="C2M">
 <meta name="format-detection" content="telephone=no">
 <style>
-  :root { --verde:#3a2b23; --verde2:#8a3a26; --telha:#b75138; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
+  :root { --verde:#2d241f; --verde2:#6b5546; --telha:#2d241f; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin:0; font-family: system-ui, -apple-system, Roboto, sans-serif; background: var(--creme); color:#1d1d1d; padding-bottom: 92px; }
   header { position: sticky; top:0; z-index:5; background: var(--telha); color:#fff; padding: 10px 14px 12px; box-shadow: 0 2px 8px #0003; }
   .linha { display:flex; align-items:center; gap:10px; }
   .titulo { font-weight:800; font-size:20px; flex:1; display:flex; align-items:center; gap:8px; }
-  .titulo img { width:36px; height:36px; border-radius:8px; }
-  .btn-top { background:#fff; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
+  .titulo img.marca { height:40px; width:auto; }
+  .btn-top { background:#ede4d3; color:var(--verde); border:0; border-radius:10px; font-weight:800; padding:10px 14px; font-size:15px; }
   main { padding: 14px; max-width: 900px; margin: 0 auto; }
   .aba { display:none; } .aba.ativa { display:block; }
   h2 { margin: 4px 0 12px; font-size: 20px; color: var(--verde); }
@@ -47,7 +47,7 @@
   .chip.sel.at { background:var(--at); border-color:var(--at); }
   .lista .it { display:flex; align-items:center; gap:10px; padding:12px 4px; border-bottom:1px solid #eee; }
   .lista .it:last-child { border-bottom:0; }
-  .it .ic { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; background:#f6e6dc; flex-shrink:0; }
+  .it .ic { width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; background:#ede4d3; flex-shrink:0; }
   .it .ic.m { background:#e7eef8; }
   .it .tx { flex:1; min-width:0; }
   .it .tx b { font-size:18px; }
@@ -63,7 +63,7 @@
   .tabs { display:flex; gap:2px; }
   .tab { flex:1; border:0; background:transparent; padding:6px 0; font-size:12px; font-weight:700; color:#777; border-radius:10px; }
   .tab .ic { display:block; font-size:22px; }
-  .tab.ativa { background: #f6e2d7; color: var(--verde); }
+  .tab.ativa { background: #e4d9c3; color: var(--verde); }
   label { display:block; font-size:14px; color:var(--cinza); margin:10px 0 4px; }
   input, select, textarea { width:100%; font-size:18px; padding:12px; border-radius:10px; border:2px solid var(--borda); background:#fff; font-family:inherit; }
   textarea { min-height:70px; }
@@ -83,7 +83,7 @@
   .arv .g { display:flex; gap:8px; }
   .arv .no { flex:1; background:#f6f3ea; border-radius:8px; padding:6px 8px; margin-top:6px; }
   .arv .no b { display:block; }
-  .pill { display:inline-block; background:#f6e6dc; color:var(--verde); border-radius:999px; padding:3px 10px; font-size:13px; font-weight:700; margin-left:6px; }
+  .pill { display:inline-block; background:#ede4d3; color:var(--verde); border-radius:999px; padding:3px 10px; font-size:13px; font-weight:700; margin-left:6px; }
   .pill.off { background:#eee; color:#777; }
   .ajuda p, .ajuda li { font-size:16px; line-height:1.5; }
   .ajuda h3 { margin-top:18px; }
@@ -103,7 +103,7 @@
   .al .acs button.pri { background:var(--verde); color:#fff; }
   .notif-status { font-size:15px; margin:0 0 8px; }
   .grau { display:inline-block; background:#efe7d3; color:#6b4f12; border-radius:999px; padding:2px 8px; font-size:12px; font-weight:800; margin-left:6px; white-space:nowrap; }
-  .grau.po { background:#3a2b23; color:#fff; }
+  .grau.po { background:#2d241f; color:#fff; }
   .diag { font-size:13px; font-weight:800; }
   #toast { position:fixed; left:50%; transform:translateX(-50%); bottom:110px; background:#222; color:#fff; padding:12px 18px; border-radius:12px; font-size:16px; display:none; z-index:20; max-width:90vw; text-align:center; }
   .link { color:var(--verde); font-weight:700; text-decoration:underline; background:none; border:0; font-size:15px; padding:0; }
@@ -157,7 +157,7 @@
 
 <header>
   <div class="linha">
-    <div class="titulo"><img src="/ovelhas/ovelha.png?v=6" alt=""><span id="tituloApp">C2M</span></div>
+    <div class="titulo"><img class="marca" src="/ovelhas/marca-clara.png?v=7" alt="C2M · Cabanha Duas Marias"><span id="tituloApp" hidden></span></div>
     <button class="sino" onclick="irAvisos()" aria-label="Avisos">🔔<span class="bolinha" id="bolinha"></span></button>
     <button class="btn-top" onclick="abrirNovoAnimal()">+ Animal</button>
   </div>
