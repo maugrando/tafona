@@ -178,7 +178,7 @@ def criar_banco():
         compra_inicial(con)
         if not con.execute("SELECT 1 FROM config WHERE chave='linhagem_carneiro'").fetchone():
             # avô do carneiro (informado pelo Mau em 13/12/2026): única linhagem conhecida do rebanho
-            con.execute("""UPDATE animais SET obs = COALESCE(obs || ' ', '') || 'LINHAGEM: avô Dom Marcial 367.'
+            con.execute("""UPDATE animais SET obs = COALESCE(obs || ' ', '') || 'LINHAGEM: avô paterno (pai do pai) Dom Marcial 367. Provável origem: Cabaña Don Marcial, Córdoba, Argentina (não confirmado).'
                            WHERE id = (SELECT id FROM animais WHERE obs LIKE 'Lote Carneiro.%' ORDER BY id LIMIT 1)
                              AND COALESCE(obs, '') NOT LIKE '%Dom Marcial%'""")
             con.execute("INSERT INTO config (chave, valor) VALUES ('linhagem_carneiro', ?)", (hoje(),))
