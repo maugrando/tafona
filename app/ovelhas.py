@@ -176,6 +176,17 @@ def criar_banco():
         con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
         rebanho_inicial(con)
         compra_inicial(con)
+        if not con.execute("SELECT 1 FROM config WHERE chave='linhagem_carneiro'").fetchone():
+            # avô do carneiro (informado pelo Mau em 13/12/2026): única linhagem conhecida do rebanho
+            nota = ("LINHAGEM: neto do DON MARCIAL 367 pelo pai (avô paterno), segundo o vendedor. "
+                    "Don Marcial 367: registro ARCO O35526, da Cabaña Don Marcial (Santiago Naselo, Calchín Oeste, Córdoba, Argentina; "
+                    "cabanha campeã em Palermo), usado como pai na Cabanha São Caetano (Wilson Belloc Barbosa, Santana do Livramento-RS). "
+                    "Filhos conhecidos (catálogo Feovelha 2025): WBB 3665 (macho, O36107, nasc. 08/07/2023) e fêmeas 3796, 3780, 3738. "
+                    "Pai do carneiro: não informado (perguntar ao vendedor).")
+            con.execute("""UPDATE animais SET obs = COALESCE(obs || ' ', '') || ?, nome = COALESCE(nome, 'Neto Don Marcial 367')
+                           WHERE id = (SELECT id FROM animais WHERE obs LIKE 'Lote Carneiro.%' ORDER BY id LIMIT 1)
+                             AND COALESCE(obs, '') NOT LIKE '%MARCIAL%' AND COALESCE(obs, '') NOT LIKE '%Marcial%'""", (nota,))
+            con.execute("INSERT INTO config (chave, valor) VALUES ('linhagem_carneiro', ?)", (hoje(),))
 
 
 # Os 11 primeiros animais (dez/2026), ainda sem brinco: códigos provisórios por lote.
