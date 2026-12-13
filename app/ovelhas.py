@@ -176,6 +176,12 @@ def criar_banco():
         con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
         rebanho_inicial(con)
         compra_inicial(con)
+        if not con.execute("SELECT 1 FROM config WHERE chave='linhagem_carneiro'").fetchone():
+            # avô do carneiro (informado pelo Mau em 13/12/2026): única linhagem conhecida do rebanho
+            con.execute("""UPDATE animais SET obs = COALESCE(obs || ' ', '') || 'LINHAGEM: avô Dom Marcial 367.'
+                           WHERE id = (SELECT id FROM animais WHERE obs LIKE 'Lote Carneiro.%' ORDER BY id LIMIT 1)
+                             AND COALESCE(obs, '') NOT LIKE '%Dom Marcial%'""")
+            con.execute("INSERT INTO config (chave, valor) VALUES ('linhagem_carneiro', ?)", (hoje(),))
 
 
 # Os 11 primeiros animais (dez/2026), ainda sem brinco: códigos provisórios por lote.
