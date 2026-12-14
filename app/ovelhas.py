@@ -176,6 +176,15 @@ def criar_banco():
         con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
         rebanho_inicial(con)
         compra_inicial(con)
+        if not con.execute("SELECT 1 FROM config WHERE chave='brincos_definitivos'").fetchone():
+            # números definitivos dos brincos (definidos pelo Mau em 14/12/2026); só troca quem ainda tem o código provisório
+            novos = {"CARN-1": "C1", "CAMP-1": "1", "F5-1": "2", "F5-2": "3", "F5-3": "4", "F5-4": "5",
+                     "DEF-1": "6", "DEF-2": "7", "DEF-3": "8", "DEF-4": "9", "DEF-5": "10"}
+            livres = not con.execute(f"SELECT 1 FROM animais WHERE brinco IN ({','.join('?' * len(novos))})", list(novos.values())).fetchone()
+            if livres:
+                for velho, novo in novos.items():
+                    con.execute("UPDATE animais SET brinco = ? WHERE brinco = ?", (novo, velho))
+            con.execute("INSERT INTO config (chave, valor) VALUES ('brincos_definitivos', ?)", (hoje(),))
         if not con.execute("SELECT 1 FROM config WHERE chave='linhagem_carneiro'").fetchone():
             # avô do carneiro (informado pelo Mau em 13/12/2026): única linhagem conhecida do rebanho
             nota = ("LINHAGEM: neto do DON MARCIAL 367 pelo pai (avô paterno), segundo o vendedor. "
@@ -418,7 +427,7 @@ def _lista_animais(con, todos=False):
     sql += " WHERE a.origem != 'semen'"
     if not todos:
         sql += " AND a.status = 'ativo'"
-    sql += " ORDER BY a.status = 'ativo' DESC, a.sexo, a.brinco"
+    sql += " ORDER BY a.status = 'ativo' DESC, a.sexo, (CAST(a.brinco AS INTEGER) = 0), CAST(a.brinco AS INTEGER), a.brinco"
     return [_animal_dict(r) for r in con.execute(sql)]
 
 
@@ -603,7 +612,7 @@ def cruzamento(carneiro_id: int):
             raise HTTPException(400, "escolha um carneiro")
         pais = _pais(con)
         saida = []
-        for f in con.execute("SELECT id, brinco, nome, nascimento, status, sangue FROM animais WHERE sexo='F' AND status='ativo' ORDER BY brinco"):
+        for f in con.execute("SELECT id, brinco, nome, nascimento, status, sangue FROM animais WHERE sexo='F' AND status='ativo' ORDER BY (CAST(brinco AS INTEGER) = 0), CAST(brinco AS INTEGER), brinco"):
             r = parentesco(pais, carneiro_id, f["id"])
             nivel, motivo = classificar(r)
             m = idade_meses(f["nascimento"])
@@ -626,7 +635,7 @@ def _montas(con):
             """SELECT a.id, a.brinco, a.nome,
                       (SELECT COUNT(*) FROM paricoes p WHERE p.monta_id = ? AND p.mae_id = a.id) AS pariu
                       , mo.diag, mo.diag_data
-               FROM monta_ovelhas mo JOIN animais a ON a.id = mo.ovelha_id WHERE mo.monta_id = ? ORDER BY a.brinco""", (m["id"], m["id"]))]
+               FROM monta_ovelhas mo JOIN animais a ON a.id = mo.ovelha_id WHERE mo.monta_id = ? ORDER BY (CAST(a.brinco AS INTEGER) = 0), CAST(a.brinco AS INTEGER), a.brinco""", (m["id"], m["id"]))]
         ini, fim = d(m["inicio"]), d(m["fim"]) or dia()
         m["paricao_de"] = (ini + timedelta(days=GESTACAO_DIAS - 5)).isoformat()
         m["paricao_ate"] = (fim + timedelta(days=GESTACAO_DIAS + 5)).isoformat()
@@ -914,7 +923,7 @@ def custos(ano: int | None = None):
                 FROM lancamentos WHERE 1=1{filtro} GROUP BY mes ORDER BY mes""", args)]
         rateio = _rateio(con)
         por_animal = []
-        for a in con.execute("SELECT id, brinco, sexo, status, nascimento, valor_compra FROM animais WHERE origem != 'semen' ORDER BY status='ativo' DESC, brinco"):
+        for a in con.execute("SELECT id, brinco, sexo, status, nascimento, valor_compra FROM animais WHERE origem != 'semen' ORDER BY status='ativo' DESC, (CAST(brinco AS INTEGER) = 0), CAST(brinco AS INTEGER), brinco"):
             direto = con.execute("SELECT COALESCE(SUM(valor),0) FROM lancamentos WHERE tipo='despesa' AND animal_id=?", (a["id"],)).fetchone()[0]
             receita = con.execute("SELECT COALESCE(SUM(valor),0) FROM lancamentos WHERE tipo='receita' AND animal_id=?", (a["id"],)).fetchone()[0]
             por_animal.append({"id": a["id"], "brinco": a["brinco"], "sexo": a["sexo"], "status": a["status"], "idade": idade_txt(a["nascimento"]),
@@ -958,7 +967,7 @@ def _alertas(con, todos=False):
         falta = (d(proxima) - hj).days
         if falta > 7:
             continue
-        quem = f"rebanho todo ({len(g['ids'])})" if len(g["ids"]) == n_ativos and n_ativos > 1 else ", ".join(sorted(g["brincos"]))
+        quem = f"rebanho todo ({len(g['ids'])})" if len(g["ids"]) == n_ativos and n_ativos > 1 else ", ".join(sorted(g["brincos"], key=lambda b: (not b.isdigit(), int(b) if b.isdigit() else 0, b)))
         nome = tipo + (f" ({g['produto']})" if g.get("produto") else "")
         if falta < 0:
             nivel, quando = ("alto" if -falta > 15 else "medio"), f"vencido há {-falta} dia(s)"
@@ -1126,8 +1135,10 @@ def refinamento():
         for f in adultas:
             rot = sangue_txt(f["sangue"]).split(" · ")[0] if f["sangue"] is not None else "Não sei"
             dist[rot] = dist.get(rot, 0) + 1
-        ordem = sorted(adultas, key=lambda f: (f["sangue"] is not None, f["sangue"] or 0, -(f["idade_meses"] or 0)))
-        machos = [m for m in (_animal_dict(r) for r in con.execute("SELECT * FROM animais WHERE sexo='M' AND status='ativo' ORDER BY brinco"))
+        # mesmo grau: a mais velha, depois o brinco de número maior (nas Definidas, 10 = a que menos parece)
+        ordem = sorted(adultas, key=lambda f: (f["sangue"] is not None, f["sangue"] or 0, -(f["idade_meses"] or 0),
+                                               -(int(f["brinco"]) if str(f["brinco"]).isdigit() else 0)))
+        machos = [m for m in (_animal_dict(r) for r in con.execute("SELECT * FROM animais WHERE sexo='M' AND status='ativo' ORDER BY (CAST(brinco AS INTEGER) = 0), CAST(brinco AS INTEGER), brinco"))
                   if (m["idade_meses"] or 99) >= IDADE_PUBERDADE_MESES]
         return {
             "femeas": len(adultas),
@@ -1210,7 +1221,7 @@ def exportar():
         consultas = {
             "animais": """SELECT a.id, a.brinco, a.nome, a.sexo, a.raca, a.nascimento, p.brinco AS pai, m.brinco AS mae, a.origem, a.entrada,
                                  a.valor_compra, a.sangue, a.desmame, a.status, a.saida, a.valor_saida, a.motivo_saida, a.obs
-                          FROM animais a LEFT JOIN animais p ON p.id=a.pai_id LEFT JOIN animais m ON m.id=a.mae_id ORDER BY a.brinco""",
+                          FROM animais a LEFT JOIN animais p ON p.id=a.pai_id LEFT JOIN animais m ON m.id=a.mae_id ORDER BY (CAST(a.brinco AS INTEGER) = 0), CAST(a.brinco AS INTEGER), a.brinco""",
             "montas": """SELECT mo.id, c.brinco AS carneiro, mo.inicio, mo.fim, group_concat(o.brinco, ' ') AS ovelhas, mo.obs
                          FROM montas mo JOIN animais c ON c.id=mo.carneiro_id LEFT JOIN monta_ovelhas x ON x.monta_id=mo.id
                          LEFT JOIN animais o ON o.id=x.ovelha_id GROUP BY mo.id ORDER BY mo.inicio""",
