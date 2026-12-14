@@ -813,7 +813,7 @@ async function desenharSanidade() {
   for (const s of j.sanidade) { const k = (s.grupo || 'id' + s.id) + '|' + (s.famacha || ''); let g = gr.find(x => x.k === k); if (!g) gr.push(g = {...s, k, brincos: [], total: 0}); g.brincos.push(s.brinco); g.total += s.custo || 0; }
   $('listaSanidade').innerHTML = gr.length ? gr.map(s => `<div class="it"><div class="ic">💉</div><div class="tx"><b>${esc(s.tipo)}${s.famacha ? ' ' + s.famacha : ''}${s.produto ? ' · ' + esc(s.produto) : ''}${s.dose ? ' ' + esc(s.dose) : ''}</b>
     <small>${fd(s.data)}${s.proxima ? ' · próxima <b>' + fd(s.proxima) + '</b>' : ''}${s.total ? ' · ' + R$(s.total) : ''}</small>
-    <small>${s.brincos.length === E.ativos.length && s.brincos.length > 1 ? `todos os ${s.brincos.length} animais` : `${s.brincos.length} animal(is): ${s.brincos.slice().sort().map(esc).join(', ')}`}</small>
+    <small>${s.brincos.length === E.ativos.length && s.brincos.length > 1 ? `todos os ${s.brincos.length} animais` : `${s.brincos.length} animal(is): ${s.brincos.slice().sort((a, b) => a.localeCompare(b, 'pt', {numeric: true})).map(esc).join(', ')}`}</small>
     ${s.grupo ? `<div class="acs"><button class="link" onclick="excluirAplicacao('${esc(s.grupo)}', ${s.famacha || 'null'})">apagar</button></div>` : ''}</div></div>`).join('') : '<div class="vazio">Nada registrado.</div>';
 }
 async function salvarSanidade() {
