@@ -150,6 +150,10 @@
   @keyframes sobe { from { transform: translateY(24px); opacity:.6; } }
   @media (min-width:700px) { dialog { margin:auto; border-radius:16px; } }
   button:focus { outline:none; }
+  .brc { display:inline-flex; gap:3px; vertical-align:-3px; margin:0 8px 0 8px; }
+  .brc i { display:inline-block; width:12px; height:17px; border-radius:3px 3px 7px 7px; border:1px solid #0004; }
+  .chip.cor { display:inline-flex; align-items:center; gap:6px; }
+  .chip.cor i { width:14px; height:14px; border-radius:50%; border:1px solid #0004; display:inline-block; }
   #toast { top: calc(env(safe-area-inset-top) + 70px); bottom:auto; z-index:50; box-shadow:0 4px 14px #0004; }
 </style>
 </head>
@@ -358,6 +362,8 @@
   <label>Grau de sangue Hampshire Down</label>
   <div class="chips" id="chipsSangue"></div>
   <p id="sangueInfo" style="font-size:14px;color:var(--cinza);margin:-4px 0 0"></p>
+  <label>Brinco da orelha direita</label><div class="chips" id="corD"></div>
+  <label>Brinco da orelha esquerda</label><div class="chips" id="corE"></div>
   <label>Observações</label><textarea id="aObs"></textarea>
   <div class="erro" id="aErro" style="display:none"></div>
   <div class="acoes"><button class="nao" onclick="fechar('dlgAnimal')">Cancelar</button><button class="ok" onclick="salvarAnimal()">Salvar</button></div>
@@ -392,9 +398,11 @@
   <h2>Registrar parição</h2>
   <label>Mãe</label><select id="pMae" onchange="paiDaMonta()"></select>
   <div class="duas">
-    <div><label>Data</label><input type="date" id="pData"></div>
-    <div><label>Pai</label><select id="pPai"></select></div>
+    <div><label>Data</label><input type="date" id="pData" onchange="corDoAno()"></div>
+    <div><label>Pai</label><select id="pPai" onchange="corInfo()"></select></div>
   </div>
+  <label>Cor do ano (orelha direita dos cordeiros)</label><div class="chips" id="corAno"></div>
+  <p id="pCorInfo" style="font-size:14px;color:var(--cinza);margin:-4px 0 0"></p>
   <label>Cordeiros vivos</label>
   <div id="pCordeiros"></div>
   <div class="botoes" style="margin-top:6px"><button class="b s" onclick="addCordeiro()">+ cordeiro</button></div>
@@ -447,6 +455,16 @@ const R$ = v => (v == null ? 0 : v).toLocaleString('pt-BR', {style:'currency', c
 const esc = s => (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sexoIc = a => a.sexo === 'M' ? '♂' : '♀';
 const rotulo = a => esc(a.brinco) + (a.nome ? ' · ' + esc(a.nome) : '');
+// cores dos brincos: orelha direita (cordeiro: cor do ano) e esquerda (cordeiro: cor do pai)
+const CORES = {amarelo: '#f2c230', verde: '#3d9a4a', vermelho: '#d0342c', azul: '#2f6fd6', laranja: '#ee8a24', branco: '#ffffff', rosa: '#ee7fb4', roxo: '#7d4bc2', preto: '#222222'};
+const nomeCor = c => c ? c[0].toUpperCase() + c.slice(1) : '';
+const brincos = a => (a.cor_d || a.cor_e) ? `<span class="brc" title="direita ${a.cor_d || '?'} · esquerda ${a.cor_e || '?'}"><i style="background:${CORES[a.cor_d] || 'transparent'}"></i><i style="background:${CORES[a.cor_e] || 'transparent'}"></i></span>` : '';
+function chipsCor(id, valor) {
+  E['cor_' + id] = valor || null;
+  $(id).innerHTML = Object.keys(CORES).map(c => `<button class="chip cor ${c === valor ? 'sel' : ''}" onclick="setCor('${id}','${c}',this)"><i style="background:${CORES[c]}"></i>${nomeCor(c)}</button>`).join('')
+    + `<button class="chip ${valor ? '' : 'sel'}" onclick="setCor('${id}',null,this)">sem</button>`;
+}
+function setCor(id, c, btn) { E['cor_' + id] = c; $(id).querySelectorAll('.chip').forEach(x => x.classList.remove('sel')); btn.classList.add('sel'); }
 
 const emVoo = new Set();
 async function api(url, opts) {
@@ -603,7 +621,7 @@ async function desenharRebanho() {
   $('listaRebanho').innerHTML = lista.length ? lista.map(a => `
     <div class="it" onclick="abrirFicha(${a.id})">
       <div class="ic ${a.sexo === 'M' ? 'm' : ''}">${a.sexo === 'M' ? '🐏' : '🐑'}</div>
-      <div class="tx"><b>${rotulo(a)}</b>${grauTag(a)}${a.status !== 'ativo' ? `<span class="pill off">${a.status}</span>` : ''}
+      <div class="tx"><b>${rotulo(a)}</b>${brincos(a)}${grauTag(a)}${a.status !== 'ativo' ? `<span class="pill off">${a.status}</span>` : ''}
         <small>${sexoIc(a)} ${a.idade || 'idade ?'}${a.pai_brinco || a.mae_brinco ? ` · pai ${esc(a.pai_brinco || '?')} · mãe ${esc(a.mae_brinco || '?')}` : ' · ' + (a.origem === 'nascido' ? 'nascido aqui' : 'comprado')}</small></div>
       <div class="dir">${a.ultimo_peso ? a.ultimo_peso + ' kg' : ''}<small>${a.ultima_pesagem ? fd(a.ultima_pesagem) : ''}</small></div>
     </div>`).join('') : '<div class="vazio">Nenhum animal. Toque em <b>+ Animal</b>.</div>';
@@ -637,6 +655,7 @@ async function abrirNovoAnimal() {
   $('aEntrada').value = hoje(); $('aValor').value = ''; $('aObs').value = ''; erroEm('aErro', '');
   setSexo('F'); setOrigem('comprado'); preencherPais('aPai', 'aMae', null);
   E.sangueManual = false; chipsSangue('chipsSangue', null); $('sangueInfo').textContent = '';
+  chipsCor('corD', null); chipsCor('corE', null);
   $('dlgAnimal').showModal();
 }
 async function editarAnimal(id) {
@@ -647,6 +666,7 @@ async function editarAnimal(id) {
   $('aEntrada').value = a.entrada || ''; $('aValor').value = a.valor_compra ?? ''; $('aObs').value = a.obs || ''; erroEm('aErro', '');
   setSexo(a.sexo); setOrigem(a.origem); preencherPais('aPai', 'aMae', id); $('aPai').value = a.pai_id || ''; $('aMae').value = a.mae_id || '';
   E.sangueManual = true; chipsSangue('chipsSangue', a.sangue); $('sangueInfo').textContent = a.sangue != null && !GRAUS.some(([v]) => Math.abs(v - a.sangue) < 1e-6) ? 'Atual: ' + grauTxt(a.sangue) : '';
+  chipsCor('corD', a.cor_d); chipsCor('corE', a.cor_e);
   fechar('dlgFicha'); $('dlgAnimal').showModal();
 }
 async function salvarAnimal() {
@@ -655,7 +675,7 @@ async function salvarAnimal() {
       id: E.animalEdit, brinco: $('aBrinco').value, nome: $('aNome').value, sexo: E.sexo, raca: $('aRaca').value, nascimento: $('aNasc').value,
       origem: E.origem, entrada: E.origem === 'comprado' ? $('aEntrada').value : $('aNasc').value, valor_compra: E.origem === 'comprado' ? $('aValor').value : '',
       pai_id: $('aPai').value || null, mae_id: $('aMae').value || null, obs: $('aObs').value,
-      sangue: E.sg_chipsSangue, sangue_nao_sei: E.sangueManual && E.sg_chipsSangue == null }});
+      sangue: E.sg_chipsSangue, sangue_nao_sei: E.sangueManual && E.sg_chipsSangue == null, cor_d: E.cor_corD, cor_e: E.cor_corE }});
     fechar('dlgAnimal'); toast(E.animalEdit ? 'Alterado' : 'Animal cadastrado'); desenharRebanho(); carregarPainel();
   } catch (e) { erroEm('aErro', e.message); }
 }
@@ -671,6 +691,7 @@ async function abrirFicha(id) {
   $('fichaConteudo').innerHTML = `
     <h2>${a.sexo === 'M' ? '🐏' : '🐑'} ${rotulo(a)} ${a.status !== 'ativo' ? `<span class="pill off">${a.status}${a.saida ? ' ' + fd(a.saida) : ''}</span>` : ''}</h2>
     <p style="margin:0 0 4px;font-size:16px"><b>Sangue HD:</b> ${a.sangue_txt ? esc(a.sangue_txt) : 'não informado'}</p>
+    ${a.cor_d || a.cor_e ? `<p style="margin:0 0 4px;font-size:16px"><b>Brincos:</b> ${brincos(a)} direita ${nomeCor(a.cor_d) || '?'} · esquerda ${nomeCor(a.cor_e) || '?'}</p>` : ''}
     <p style="margin:0;color:var(--cinza)">${sexoIc(a)} ${a.raca || ''} · ${a.idade ? a.idade : 'idade ?'}${a.nascimento ? ' (' + fd(a.nascimento) + ')' : ''} · ${a.origem === 'nascido' ? 'nascido aqui' : 'comprado' + (a.entrada ? ' em ' + fd(a.entrada) : '')}${a.valor_compra ? ' por ' + R$(a.valor_compra) : ''}</p>
     ${a.origem === 'nascido' ? `<p style="margin:6px 0 0;font-size:15px">${a.desmame ? '🍼 Desmamado em ' + fd(a.desmame) : `<button class="b s" onclick="fechar('dlgFicha');abrirDesmame(${a.id})">Registrar desmame</button>`}</p>` : ''}
     ${a.obs ? `<p style="font-size:15px">${esc(a.obs)}</p>` : ''}
@@ -780,15 +801,25 @@ async function abrirParicao() {
   $('pMae').innerHTML = fem.map(a => `<option value="${a.id}">${rotulo(a)}</option>`).join('');
   $('pPai').innerHTML = '<option value="">Desconhecido</option>' + E.animais.filter(a => a.sexo === 'M').map(a => `<option value="${a.id}">${rotulo(a)}</option>`).join('');
   $('pData').value = hoje(); $('pMortos').value = 0; $('pObs').value = ''; $('pCordeiros').innerHTML = ''; erroEm('pErro', ''); addCordeiro(); paiDaMonta();
+  E.config = await api('/api/ovelhas/config'); corDoAno();
   $('dlgParicao').showModal();
+}
+function corDoAno() {
+  const ano = ($('pData').value || hoje()).slice(0, 4); chipsCor('corAno', E.config['cor_ano:' + ano] || null); corInfo();
+}
+function corInfo() {
+  const ano = ($('pData').value || hoje()).slice(0, 4);
+  const pai = E.animais.find(a => a.id === +$('pPai').value), cp = pai && (pai.cor_e || pai.cor_d);
+  $('pCorInfo').textContent = `Orelha esquerda: ${cp ? nomeCor(cp) + ', a cor do pai' : 'a cor do pai (pai sem cor cadastrada)'}. A cor de ${ano} fica guardada para os próximos cordeiros do ano.`;
 }
 function paiDaMonta() {
   const mae = +$('pMae').value; const m = E.montasCache.find(x => x.ovelhas.some(o => o.id === mae && !o.pariu && o.diag !== 'vazia'));
   E.montaDaParicao = m ? m.id : null; if (m) $('pPai').value = m.carneiro_id;
+  if (E.config && $('corAno').children.length) corInfo();
 }
 async function salvarParicao() {
   const cordeiros = [...$('pCordeiros').children].map(d => ({brinco: d.querySelector('.cBrinco').value, sexo: d.querySelector('.cSexo.sel').dataset.s, kg: d.querySelector('.cKg').value}));
-  try { await api('/api/ovelhas/paricoes', {method: 'POST', body: {mae_id: +$('pMae').value, pai_id: $('pPai').value || null, monta_id: E.montaDaParicao, data: $('pData').value, cordeiros, vivos: cordeiros.length, mortos: +$('pMortos').value || 0, obs: $('pObs').value}});
+  try { await api('/api/ovelhas/paricoes', {method: 'POST', body: {mae_id: +$('pMae').value, pai_id: $('pPai').value || null, monta_id: E.montaDaParicao, data: $('pData').value, cor_ano: E.cor_corAno, cordeiros, vivos: cordeiros.length, mortos: +$('pMortos').value || 0, obs: $('pObs').value}});
     fechar('dlgParicao'); toast(`Parição registrada: ${cordeiros.length} cordeiro(s)`); carregarRepro(); atualizarAvisos(); } catch (e) { erroEm('pErro', e.message); }
 }
 

@@ -42,6 +42,14 @@ CATEGORIAS_DESPESA = ["Animais", "Ração e grão", "Sal mineral", "Medicamentos
                       "Brincos e identificação", "Mão de obra", "Frete", "Outros"]
 CATEGORIAS_RECEITA = ["Venda de animal", "Venda de lã", "Outros"]
 # Grau de sangue Hampshire Down: fração 0..1. Absorvente: F1 = 1/2, F2 = 3/4, F3 = 7/8, F4 = 15/16, F5 = 31/32 (PC).
+CORES_BRINCO = ["amarelo", "verde", "vermelho", "azul", "laranja", "branco", "rosa", "roxo", "preto"]
+
+
+def cor_ok(v):
+    v = (v or "").strip().lower()
+    return v if v in CORES_BRINCO else None
+
+
 GRAUS_SANGUE = [(1.0, "PO"), (31 / 32, "F5 · PC"), (15 / 16, "F4"), (7 / 8, "F3"), (3 / 4, "F2"), (1 / 2, "F1")]
 TIPOS_SANIDADE = ["Vacina", "Vermífugo", "Famacha", "Casqueamento", "Carrapaticida/piolho", "Vitamina/mineral", "Outro"]
 
@@ -161,6 +169,9 @@ def criar_banco():
             con.execute("ALTER TABLE animais ADD COLUMN desmame TEXT")   # data do desmame (cordeiro nascido aqui)
         if "sangue" not in colunas:
             con.execute("ALTER TABLE animais ADD COLUMN sangue REAL")    # fração Hampshire Down 0..1 (NULL = não sei)
+        if "cor_d" not in colunas:
+            con.execute("ALTER TABLE animais ADD COLUMN cor_d TEXT")     # cor do brinco da orelha direita (cordeiro: cor do ano)
+            con.execute("ALTER TABLE animais ADD COLUMN cor_e TEXT")     # cor do brinco da orelha esquerda (cordeiro: cor do pai)
         col_m = {r["name"] for r in con.execute("PRAGMA table_info(montas)")}
         if "tipo" not in col_m:
             con.execute("ALTER TABLE montas ADD COLUMN tipo TEXT NOT NULL DEFAULT 'monta'")   # monta | ia
@@ -176,6 +187,13 @@ def criar_banco():
         con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
         rebanho_inicial(con)
         compra_inicial(con)
+        if not con.execute("SELECT 1 FROM config WHERE chave='cores_brinco_iniciais'").fetchone():
+            # cores dos brincos dos fundadores (Mau, 15/12/2026): ovelhas verde nas duas orelhas, carneiro vermelho nas duas
+            con.execute("""UPDATE animais SET cor_d='verde', cor_e='verde'
+                           WHERE sexo='F' AND origem='comprado' AND cor_d IS NULL AND cor_e IS NULL""")
+            con.execute("""UPDATE animais SET cor_d='vermelho', cor_e='vermelho'
+                           WHERE sexo='M' AND origem='comprado' AND cor_d IS NULL AND cor_e IS NULL""")
+            con.execute("INSERT INTO config (chave, valor) VALUES ('cores_brinco_iniciais', ?)", (hoje(),))
         if not con.execute("SELECT 1 FROM config WHERE chave='brincos_definitivos'").fetchone():
             # números definitivos dos brincos (definidos pelo Mau em 14/12/2026); só troca quem ainda tem o código provisório
             novos = {"CARN-1": "C1", "CAMP-1": "1", "F5-1": "2", "F5-2": "3", "F5-3": "4", "F5-4": "5",
@@ -512,6 +530,8 @@ async def salvar_animal(req: Request):
         "valor_compra": num(b.get("valor_compra"), None) if b.get("valor_compra") not in (None, "") else None,
         "obs": texto(b.get("obs"), 500),
         "sangue": sangue_ok(b.get("sangue")),
+        "cor_d": cor_ok(b.get("cor_d")),
+        "cor_e": cor_ok(b.get("cor_e")),
     }
     if campos["sexo"] not in ("F", "M"):
         raise HTTPException(400, "sexo inválido")
@@ -706,6 +726,18 @@ async def salvar_paricao(req: Request):
                           (mae["id"], pai_id, monta_id, data, vivos, mortos, texto(b.get("obs"), 300)))
         raca = mae["raca"] or con.execute("SELECT valor FROM config WHERE chave='raca_padrao'").fetchone()[0]
         pai_sangue = con.execute("SELECT sangue FROM animais WHERE id=?", (pai_id,)).fetchone()[0] if pai_id else None
+        # brincos do cordeiro: orelha direita = cor do ano (guardada por ano), esquerda = cor do pai
+        ano = data[:4]
+        cor_ano = cor_ok(b.get("cor_ano"))
+        if cor_ano:
+            con.execute("INSERT OR REPLACE INTO config (chave, valor) VALUES (?, ?)", (f"cor_ano:{ano}", cor_ano))
+        else:
+            r = con.execute("SELECT valor FROM config WHERE chave = ?", (f"cor_ano:{ano}",)).fetchone()
+            cor_ano = r[0] if r else None
+        cor_pai = None
+        if pai_id:
+            r = con.execute("SELECT COALESCE(cor_e, cor_d) FROM animais WHERE id=?", (pai_id,)).fetchone()
+            cor_pai = r[0] if r else None
         sangue_cordeiro = sangue_filho(pai_sangue, mae["sangue"])
         criados = []
         for c in cordeiros:
@@ -714,8 +746,8 @@ async def salvar_paricao(req: Request):
                 raise HTTPException(400, "cada cordeiro precisa de brinco e sexo")
             try:
                 a = con.execute(
-                    "INSERT INTO animais (brinco, sexo, raca, nascimento, pai_id, mae_id, origem, entrada, sangue) VALUES (?,?,?,?,?,?,'nascido',?,?)",
-                    (brinco, c["sexo"], raca, data, pai_id, mae["id"], data, sangue_cordeiro))
+                    "INSERT INTO animais (brinco, sexo, raca, nascimento, pai_id, mae_id, origem, entrada, sangue, cor_d, cor_e) VALUES (?,?,?,?,?,?,'nascido',?,?,?,?)",
+                    (brinco, c["sexo"], raca, data, pai_id, mae["id"], data, sangue_cordeiro, cor_ano, cor_pai))
             except sqlite3.IntegrityError:
                 raise HTTPException(400, f"já existe o brinco {brinco}")
             if c.get("kg"):
