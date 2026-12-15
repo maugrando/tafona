@@ -512,12 +512,14 @@ const grauTxt = f => {
   const g = [[31/32, 'F5 · PC'], [15/16, 'F4'], [7/8, 'F3'], [3/4, 'F2'], [1/2, 'F1']].find(([v]) => f >= v - 1e-6);
   return g ? `${g[1]} · ${pct}%` : `Base · ${pct}%`;
 };
-function chipsSangue(id, valor) {
-  E['sg_' + id] = valor;
-  $(id).innerHTML = GRAUS.map(([v, r]) => `<button class="chip ${valor != null && Math.abs(valor - v) < 1e-6 ? 'sel' : ''}" onclick="setSangue('${id}', ${v}, this)">${r}</button>`).join('')
+function chipsSangue(id, valor, cat) {
+  E['sg_' + id] = valor; E['cat_' + id] = cat || null;
+  const igual = v => valor != null && Math.abs(valor - v) < 1e-6;
+  $(id).innerHTML = GRAUS.map(([v, r]) => `<button class="chip ${igual(v) && !(v === 1 && cat === 'SO') ? 'sel' : ''}" onclick="setSangue('${id}', ${v}, this)">${r}</button>`
+    + (v === 1 ? `<button class="chip ${igual(1) && cat === 'SO' ? 'sel' : ''}" onclick="setSangue('${id}', 1, this, 'SO')">SO 100% (sem registro)</button>` : '')).join('')
     + `<button class="chip ${valor == null ? 'sel' : ''}" onclick="setSangue('${id}', null, this)">Não sei</button>`;
 }
-function setSangue(id, v, btn) { E['sg_' + id] = v; $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); if (id === 'chipsSangue') { E.sangueManual = true; $('sangueInfo').textContent = ''; } }
+function setSangue(id, v, btn, cat) { E['sg_' + id] = v; E['cat_' + id] = cat || null; $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); if (id === 'chipsSangue') { E.sangueManual = true; $('sangueInfo').textContent = ''; } }
 function grauPelosPais() {
   if (E.sangueManual) return;
   const todos = E.animais;
@@ -665,7 +667,7 @@ async function editarAnimal(id) {
   $('aBrinco').value = a.brinco; $('aNome').value = a.nome || ''; $('aNasc').value = a.nascimento || ''; $('aRaca').value = a.raca || '';
   $('aEntrada').value = a.entrada || ''; $('aValor').value = a.valor_compra ?? ''; $('aObs').value = a.obs || ''; erroEm('aErro', '');
   setSexo(a.sexo); setOrigem(a.origem); preencherPais('aPai', 'aMae', id); $('aPai').value = a.pai_id || ''; $('aMae').value = a.mae_id || '';
-  E.sangueManual = true; chipsSangue('chipsSangue', a.sangue); $('sangueInfo').textContent = a.sangue != null && !GRAUS.some(([v]) => Math.abs(v - a.sangue) < 1e-6) ? 'Atual: ' + grauTxt(a.sangue) : '';
+  E.sangueManual = true; chipsSangue('chipsSangue', a.sangue, a.categoria); $('sangueInfo').textContent = a.sangue != null && !GRAUS.some(([v]) => Math.abs(v - a.sangue) < 1e-6) ? 'Atual: ' + grauTxt(a.sangue) : '';
   chipsCor('corD', a.cor_d); chipsCor('corE', a.cor_e);
   fechar('dlgFicha'); $('dlgAnimal').showModal();
 }
@@ -675,7 +677,7 @@ async function salvarAnimal() {
       id: E.animalEdit, brinco: $('aBrinco').value, nome: $('aNome').value, sexo: E.sexo, raca: $('aRaca').value, nascimento: $('aNasc').value,
       origem: E.origem, entrada: E.origem === 'comprado' ? $('aEntrada').value : $('aNasc').value, valor_compra: E.origem === 'comprado' ? $('aValor').value : '',
       pai_id: $('aPai').value || null, mae_id: $('aMae').value || null, obs: $('aObs').value,
-      sangue: E.sg_chipsSangue, sangue_nao_sei: E.sangueManual && E.sg_chipsSangue == null, cor_d: E.cor_corD, cor_e: E.cor_corE }});
+      sangue: E.sg_chipsSangue, categoria: E.cat_chipsSangue, sangue_nao_sei: E.sangueManual && E.sg_chipsSangue == null, cor_d: E.cor_corD, cor_e: E.cor_corE }});
     fechar('dlgAnimal'); toast(E.animalEdit ? 'Alterado' : 'Animal cadastrado'); desenharRebanho(); carregarPainel();
   } catch (e) { erroEm('aErro', e.message); }
 }
