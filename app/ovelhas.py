@@ -172,6 +172,8 @@ def criar_banco():
         if "cor_d" not in colunas:
             con.execute("ALTER TABLE animais ADD COLUMN cor_d TEXT")     # cor do brinco da orelha direita (cordeiro: cor do ano)
             con.execute("ALTER TABLE animais ADD COLUMN cor_e TEXT")     # cor do brinco da orelha esquerda (cordeiro: cor do pai)
+        if "categoria" not in colunas:
+            con.execute("ALTER TABLE animais ADD COLUMN categoria TEXT") # 'SO' = puro, sem registro (pai PO); vazio = pelo grau
         col_m = {r["name"] for r in con.execute("PRAGMA table_info(montas)")}
         if "tipo" not in col_m:
             con.execute("ALTER TABLE montas ADD COLUMN tipo TEXT NOT NULL DEFAULT 'monta'")   # monta | ia
@@ -187,6 +189,13 @@ def criar_banco():
         con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
         rebanho_inicial(con)
         compra_inicial(con)
+        if not con.execute("SELECT 1 FROM config WHERE chave='ajuste_15dez'").fetchone():
+            # Mau, 15/12/2026: carneiro é SO (pai PO, ele sem registro); a 1 com 2 anos e as 2 a 5 com 3 anos (ajustar pelos dentes depois)
+            con.execute("UPDATE animais SET categoria='SO' WHERE obs LIKE 'Lote Carneiro.%' AND categoria IS NULL")
+            con.execute("UPDATE animais SET obs = REPLACE(obs, 'Filho de PO, sem registro, tratado como puro.', 'SO: filho de PO, sem registro.') WHERE obs LIKE 'Lote Carneiro.%'")
+            con.execute("UPDATE animais SET nascimento='2024-12-01' WHERE obs LIKE 'Lote Campeã.%' AND nascimento='2024-08-01'")
+            con.execute("UPDATE animais SET nascimento='2023-12-01' WHERE obs LIKE 'Lote F5.%' AND nascimento='2023-08-01'")
+            con.execute("INSERT INTO config (chave, valor) VALUES ('ajuste_15dez', ?)", (hoje(),))
         if not con.execute("SELECT 1 FROM config WHERE chave='cores_brinco_iniciais'").fetchone():
             # cores dos brincos dos fundadores (Mau, 15/12/2026): ovelhas verde nas duas orelhas, carneiro vermelho nas duas
             con.execute("""UPDATE animais SET cor_d='verde', cor_e='verde'
@@ -332,10 +341,12 @@ def data_ok(v, obrigatoria=True):
 
 
 # ---------------------------------------------------------------- grau de sangue
-def sangue_txt(f):
-    """0.875 -> 'F3 · 87,5%'. None -> ''."""
+def sangue_txt(f, categoria=None):
+    """0.875 -> 'F3 · 87,5%'. None -> ''. Categoria 'SO' (puro sem registro): 'SO · 100%'."""
     if f is None:
         return ""
+    if categoria == "SO" and f >= 1 - 1e-6:
+        return "SO · 100%"
     pct = f"{f * 100:.2f}".rstrip("0").rstrip(".").replace(".", ",") + "%"
     for limite, rotulo in GRAUS_SANGUE:
         if f >= limite - 1e-6:
@@ -433,7 +444,7 @@ def _animal_dict(r):
     a = dict(r)
     a["idade"] = idade_txt(a.get("nascimento"))
     a["idade_meses"] = idade_meses(a.get("nascimento"))
-    a["sangue_txt"] = sangue_txt(a.get("sangue"))
+    a["sangue_txt"] = sangue_txt(a.get("sangue"), a.get("categoria"))
     return a
 
 
@@ -532,6 +543,7 @@ async def salvar_animal(req: Request):
         "sangue": sangue_ok(b.get("sangue")),
         "cor_d": cor_ok(b.get("cor_d")),
         "cor_e": cor_ok(b.get("cor_e")),
+        "categoria": "SO" if b.get("categoria") == "SO" else None,
     }
     if campos["sexo"] not in ("F", "M"):
         raise HTTPException(400, "sexo inválido")
@@ -641,7 +653,7 @@ def cruzamento(carneiro_id: int):
             saida.append({"id": f["id"], "brinco": f["brinco"], "nome": f["nome"], "idade": idade_txt(f["nascimento"]),
                           "parentesco": round(r, 3), "grau": grau_txt(pais, carneiro_id, f["id"]), "nivel": nivel, "motivo": motivo,
                           "sangue_txt": sangue_txt(f["sangue"]), "cordeiro_txt": sangue_txt(sangue_filho(c["sangue"], f["sangue"]))})
-        return {"carneiro": {**dict(c), "sangue_txt": sangue_txt(c["sangue"])}, "femeas": saida}
+        return {"carneiro": {**dict(c), "sangue_txt": sangue_txt(c["sangue"], c["categoria"])}, "femeas": saida}
 
 
 # ---------------------------------------------------------------- montas e parições
