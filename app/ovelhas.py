@@ -1023,22 +1023,7 @@ def _alertas(con, todos=False):
              "animal_id": None, "animais": g["ids"], "produto": g.get("produto"), "acao": "sanidade", "rotulo": f"Aplicar {tipo.lower()}", "ref": tipo, "manual": False}
         av.append(a)
     # --- Famacha 4 ou 5 na última avaliação, sem vermífugo depois dela
-    for r in con.execute("""SELECT a.brinco, s.animal_id, s.famacha, s.data FROM sanidade s JOIN animais a ON a.id=s.animal_id
-                            WHERE s.tipo='Famacha' AND a.status='ativo'
-                              AND s.id = (SELECT id FROM sanidade WHERE animal_id=s.animal_id AND tipo='Famacha' ORDER BY data DESC, id DESC LIMIT 1)
-                              AND s.famacha >= 4"""):
-        verm = con.execute("SELECT COUNT(*) FROM sanidade WHERE animal_id=? AND tipo='Vermífugo' AND data >= ?", (r["animal_id"], r["data"])).fetchone()[0]
-        if not verm:
-            _aviso(av, f"famacha:{r['animal_id']}:{r['data']}", "alto", "famacha", f"{r['brinco']}: Famacha {r['famacha']} em {fmt_data(r['data'])}. Vermifugar",
-                   r["animal_id"], "sanidade", "Aplicar vermífugo", "Vermífugo")
-    # --- Famacha do rebanho na época do verme (dez a mar): a cada 15 dias
-    if hj.month in (12, 1, 2, 3) and con.execute("SELECT COUNT(*) FROM animais WHERE status='ativo'").fetchone()[0]:
-        ult = con.execute("SELECT MAX(s.data) FROM sanidade s JOIN animais a ON a.id=s.animal_id WHERE s.tipo='Famacha' AND a.status='ativo'").fetchone()[0]
-        if ult is None or (hj - d(ult)).days >= 15:
-            semana = hj.isocalendar()
-            _aviso(av, f"famacha-rebanho:{semana[0]}-{semana[1]}", "medio", "famacha",
-                   "Famacha do rebanho: época de verme, avaliar a cada 15 dias" + (f" (último {fmt_data(ult)})" if ult else ""),
-                   None, "sanidade", "Fazer Famacha", "Famacha")
+    # sanidade: só o que o Mau cadastra com data de repetição (orientação do veterinário). Nada de protocolo automático.
     # --- monta: tirar o carneiro, vacina pré-parto, parição
     for m in _montas(con):
         if m["aberta"]:
@@ -1065,12 +1050,6 @@ def _alertas(con, todos=False):
                            f"{o['brinco']}: vazia na monta de {fmt_data(m['inicio'])}. Repassar no carneiro ou descartar",
                            o["id"], "ficha", "Abrir ficha", None, manual=True)
                 continue
-            if de - timedelta(days=40) <= hj < de:
-                vac = con.execute("SELECT COUNT(*) FROM sanidade WHERE animal_id=? AND tipo='Vacina' AND data >= ?", (o["id"], m["inicio"])).fetchone()[0]
-                if not vac:
-                    _aviso(av, f"vacina-pre-parto:{m['id']}:{o['id']}", "medio", "sanidade",
-                           f"{o['brinco']}: vacinar antes do parto (previsto a partir de {fmt_data(m['paricao_de'])}); protege o cordeiro pelo colostro",
-                           o["id"], "sanidade", "Aplicar vacina", "Vacina")
             if de - timedelta(days=14) <= hj <= ate:
                 _aviso(av, f"paricao:{m['id']}:{o['id']}", "medio", "paricao",
                        f"{o['brinco']}: parição prevista entre {fmt_data(m['paricao_de'])} e {fmt_data(m['paricao_ate'])}. Deixar perto da sede",
@@ -1078,14 +1057,9 @@ def _alertas(con, todos=False):
             elif hj > ate:
                 _aviso(av, f"vazia:{m['id']}:{o['id']}", "baixo", "paricao",
                        f"{o['brinco']}: passou da data prevista e não há parição registrada (vazia?)", o["id"], "ficha", "Abrir ficha", None, manual=True)
-    # --- cordeiros nascidos aqui: vacina, desmame, separar machos
+    # --- cordeiros nascidos aqui: desmame, separar machos
     for a in con.execute("SELECT id, brinco, sexo, nascimento, desmame FROM animais WHERE status='ativo' AND origem='nascido' AND nascimento IS NOT NULL"):
         idade = (hj - d(a["nascimento"])).days
-        if 30 <= idade <= 120:
-            vac = con.execute("SELECT COUNT(*) FROM sanidade WHERE animal_id=? AND tipo='Vacina'", (a["id"],)).fetchone()[0]
-            if not vac:
-                _aviso(av, f"vacina-cordeiro:{a['id']}", "medio", "sanidade", f"Cordeiro {a['brinco']}: primeira vacina (está com {idade} dias)",
-                       a["id"], "sanidade", "Aplicar vacina", "Vacina")
         if not a["desmame"] and idade >= DESMAME_DIAS[0]:
             _aviso(av, f"desmame:{a['id']}", "alto" if idade > DESMAME_DIAS[1] + 20 else ("medio" if idade >= 75 else "baixo"), "manejo",
                    f"Cordeiro {a['brinco']}: hora do desmame ({idade} dias). Separar da mãe", a["id"], "desmame", "Registrar desmame")
