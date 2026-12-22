@@ -78,6 +78,7 @@ def _inicio():
     ovelhas.criar_banco()
     bergamota.criar_banco()
     ovelhas.iniciar_push()
+    bergamota.iniciar_push()
 
 
 # ---------------------------------------------------------------- páginas e arquivos

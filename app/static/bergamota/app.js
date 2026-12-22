@@ -115,8 +115,9 @@ const T = {
     if (sub === 'problemas') return volta('Resolver um problema') + PROBLEMAS.map(([t, pq, ps, nao]) => `<details><summary>${t}</summary><p>${pq}</p><h3>O que fazer</h3><ol>${ps.map(p => `<li>${W(p)}</li>`).join('')}</ol><p><b>Evite.</b> ${W(nao)}</p></details>`).join('');
     if (sub === 'diario') { const l = [...S.logs].sort((a, b) => b.ts - a.ts), nt = { 3: 'Foi bem', 2: 'Mais ou menos', 1: 'Difícil' }; return volta('Diário de treino') + `<p>${l.length} treinos, ${num(Math.round(l.reduce((s, x) => s + (x.seg || 0), 0) / 60))} minutos no total.</p>` + (l.slice(0, 200).map(x => `<div class="row"><span><b>${esc((AULAS.find(a => a.id === x.aula) || {}).t || x.aula)}</b><span class="sm mut">${br(x.data)} · ${nt[x.nota] || ''}${x.cliques ? ' · ' + x.cliques + ' cliques' : ''}</span></span><button class="se" data-a="delLog" data-i="${esc(x.id)}">Apagar</button></div>`).join('') || '<p>O primeiro treino aparece aqui.</p>'); }
     if (sub === 'perguntar') return volta('Perguntar') + `<p>Respostas do Claude, que já sabe a idade, o peso e os treinos dele. Não substitui o veterinário.</p><div class="fx">${PERG.map((p, i) => `<button class="se" data-a="perg" data-n="${i}">${p}</button>`).join('')}</div><div id="chat">${chatHtml()}</div><form id="fp"><label for="q">Outra pergunta</label><input id="q" autocomplete="off" value="${esc(rasc)}"><p><button class="go">Perguntar</button></p></form>`;
-    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Todo dia, abra Hoje.</b> São até 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para hoje ou atrasado. Os avisos no celular continuam no Any.do: se mudar uma data aqui, mude lá também.</li><li><b>Pese uma vez por semana.</b> A ração em gramas se ajusta sozinha.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
-    return `<h2>Mais</h2>${[['problemas', 'Resolver um problema', 'Morder calcanhar, correr atrás de carro, fugir para o rebanho'], ['perguntar', 'Perguntar', 'Tire dúvidas sobre o treino dele'], ['diario', 'Diário de treino', 'Tudo o que já foi feito'], ['como', 'Como funciona', 'E como usar melhor']].filter(x => !(SRV && x[0] === 'perguntar')).map(([k, t, x]) => `<button class="row" data-a="mais" data-i="${k}"><span><b>${t}</b><span class="sm mut">${x}</span></span></button>`).join('')}<button class="row" data-a="edDog"><span><b>Dados dele</b><span class="sm mut">Nome, nascimento, ração, veterinário</span></span></button>`;
+    if (sub === 'avisos') { setTimeout(estadoAvisos); return volta('Notificações') + `<div class="cx" id="nst">Verificando…</div><div class="fx"><button class="go" data-a="ligaAvisos" id="nli" hidden>Ativar neste celular</button><button class="se" data-a="testaAvisos" id="nte" hidden>Mandar um teste</button><button class="se" data-a="desligaAvisos" id="nde" hidden>Desligar</button></div><p>Chega um aviso por dia, às 7h, se houver algo pendente:</p><ul><li><b>Vacina e vermífugo:</b> na véspera, no dia e enquanto estiver atrasado.</li><li><b>Treino:</b> quantos faltam no dia.</li><li><b>Peso:</b> quando passar uma semana sem pesar.</li></ul><p>O número na bolinha vermelha do ícone é quantas dessas coisas faltam. Ele diminui quando você marca no app.</p>`; }
+    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Todo dia, abra Hoje.</b> São até 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para hoje ou atrasado. Os avisos do Any.do continuam: se mudar uma data aqui, mude lá também.</li>${SRV ? '<li><b>Aviso no celular às 7h:</b> ative uma vez em Mais, Notificações.</li>' : ''}<li><b>Pese uma vez por semana.</b> A ração em gramas se ajusta sozinha.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
+    return `<h2>Mais</h2>${[['problemas', 'Resolver um problema', 'Morder calcanhar, correr atrás de carro, fugir para o rebanho'], ['perguntar', 'Perguntar', 'Tire dúvidas sobre o treino dele'], ['diario', 'Diário de treino', 'Tudo o que já foi feito'], ['como', 'Como funciona', 'E como usar melhor'], ...(SRV ? [['avisos', 'Notificações', 'Aviso às 7h e bolinha no ícone']] : [])].filter(x => !(SRV && x[0] === 'perguntar')).map(([k, t, x]) => `<button class="row" data-a="mais" data-i="${k}"><span><b>${t}</b><span class="sm mut">${x}</span></span></button>`).join('')}<button class="row" data-a="edDog"><span><b>Dados dele</b><span class="sm mut">Nome, nascimento, ração, veterinário</span></span></button>`;
   }
 };
 const volta = t => `<p style="margin-top:14px"><button class="x" data-a="mais" data-i="">Voltar</button></p><h2 style="margin-top:0">${t}</h2>`;
@@ -234,16 +235,42 @@ async function bancoTafona() {
   const ouv = {}; let D0 = {};
   const pede = async (u, o) => { const r = await fetch('/api/bergamota' + u, o); if (r.status === 401 || r.status === 403) { location.reload(); throw 0; } if (!r.ok) throw r.status; return r.json(); };
   const solta = c => (ouv[c] || []).forEach(f => f({ docs: Object.entries(D0[c] || {}).map(([id, d]) => ({ id, data: () => d })) }));
-  const puxa = async () => { D0 = await pede(''); Object.keys(ouv).forEach(solta); };
+  const puxa = async () => { D0 = await pede(''); bolinha(); Object.keys(ouv).forEach(solta); };
   await puxa();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) puxa().catch(() => {}); });
   return {
     collection: c => ({ onSnapshot: f => { (ouv[c] = ouv[c] || []).push(f); solta(c); } }),
     doc: p => { const [c, i] = p.split('/'); return {
-      set: async d => { await pede('/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); D0[c][i] = JSON.parse(JSON.stringify(d)); solta(c); },
-      delete: async () => { await pede('/' + p, { method: 'DELETE' }); delete D0[c][i]; solta(c); } }; }
+      set: async d => { await pede('/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); D0[c][i] = JSON.parse(JSON.stringify(d)); solta(c); bolinha(); },
+      delete: async () => { await pede('/' + p, { method: 'DELETE' }); delete D0[c][i]; solta(c); bolinha(); } }; }
   };
 }
+// notificações e bolinha no ícone (só no servidor da Tafona)
+const apiB = async (u, b) => { const r = await fetch('/api/bergamota/' + u, b ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) } : {}); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'falha ' + r.status); return j; };
+let tb; const bolinha = () => { if (!SRV || !('setAppBadge' in navigator)) return; clearTimeout(tb); tb = setTimeout(async () => { try { const { pendentes: n } = await apiB('avisos'); await (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()); } catch (e) {} }, 400); };
+const regSW = () => 'serviceWorker' in navigator ? navigator.serviceWorker.register('/bergamota/sw.js', { scope: '/bergamota' }) : Promise.reject(new Error('sem suporte'));
+const inscricao = async () => { const r = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration('/bergamota'); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
+async function estadoAvisos() {
+  const sup = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window, s = sup ? await inscricao().catch(() => null) : null, e = $('#nst'); if (!e) return;
+  e.textContent = !sup ? 'No iPhone, a notificação só funciona pelo ícone. No Safari, toque em compartilhar, Adicionar à Tela de Início, e abra o app por lá.' : Notification.permission === 'denied' ? 'As notificações estão bloqueadas. Libere em Ajustes, Notificações, Bergamota.' : s ? 'Ligadas neste celular.' : 'Desligadas neste celular.';
+  $('#nli').hidden = !sup || !!s || Notification.permission === 'denied'; $('#nte').hidden = $('#nde').hidden = !s;
+}
+Object.assign(A, {
+  async ligaAvisos(_, __, b) {
+    b.disabled = true;
+    try {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('permissão negada');
+      await regSW(); const reg = await navigator.serviceWorker.ready, { chave } = await apiB('push/chave');
+      const k = Uint8Array.from(atob((chave + '==='.slice((chave.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k });
+      await apiB('push/inscrever', { inscricao: s.toJSON(), aparelho: navigator.userAgent }); aviso('Notificações ligadas.'); bolinha();
+    } catch (e) { aviso('Não consegui ligar: ' + e.message); }
+    b.disabled = false; estadoAvisos();
+  },
+  async testaAvisos() { try { const r = await apiB('push/teste', {}); aviso(r.enviados ? 'Teste enviado.' : 'O envio falhou. Tente de novo mais tarde.'); } catch (e) { aviso(e.message); } },
+  async desligaAvisos() { try { const s = await inscricao(); if (s) { await apiB('push/sair', { endpoint: s.endpoint }); await s.unsubscribe(); } aviso('Notificações desligadas.'); } catch (e) { aviso('Não consegui desligar: ' + e.message); } estadoAvisos(); }
+});
+if (SRV) { regSW().catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden) bolinha(); }); }
 let diaAtual = hoje();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && hoje() !== diaAtual) { diaAtual = hoje(); redesenha(); } });
 desenha();
