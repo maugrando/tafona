@@ -103,3 +103,17 @@ O banco é só leitura para quem for responder perguntas (Claude): abrir `ovelha
   sair do lote; vazia sai da previsão de parto e gera aviso de repasse ou descarte.
 - Inseminação ficou de fora por ora. As colunas `montas.tipo` e `montas.custo` existem no banco, sem uso.
 - requirements: `cryptography` 46 (o pin 44 brigava com py-vapid 1.9.6 e quebrava o build desde 077cd65).
+
+---
+
+# Bergamota (Border Collie da fazenda)
+
+Adestramento e cuidados do cão, no mesmo container, em **https://tafona.maugrando.com.br/bergamota**.
+Banco **SQLite** próprio em `./dados/bergamota.db` (entra no mesmo backup). Sem login no app, como o Rótulos e a C2M.
+
+- `app/bergamota.py`: página, arquivos e API. `GET /api/bergamota` devolve tudo; `POST` e `DELETE /api/bergamota/{colecao}/{id}` gravam e apagam.
+- `app/bergamota.html` + `app/static/bergamota/` (`app.js`, `conteudo.js` com aulas, comandos e problemas, ícones, manifesto).
+- `app/bergamota_inicial.json`: perfil e protocolo de vacina/vermífugo, carregados só com o banco vazio.
+- Tabela `docs(colecao, id, dados JSON, em)`; para consultar, use as views `perfil`, `treinos`, `pesos` e `saude`.
+- Sem push: os avisos de vacina e vermífugo ficam no Any.do. "Perguntar" (Claude) só existe na versão artefato.
+- Aba **Mais → Como funciona** explica o uso.
