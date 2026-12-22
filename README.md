@@ -115,5 +115,7 @@ Banco **SQLite** próprio em `./dados/bergamota.db` (entra no mesmo backup). Sem
 - `app/bergamota.html` + `app/static/bergamota/` (`app.js`, `conteudo.js` com aulas, comandos e problemas, ícones, manifesto).
 - `app/bergamota_inicial.json`: perfil e protocolo de vacina/vermífugo, carregados só com o banco vazio.
 - Tabela `docs(colecao, id, dados JSON, em)`; para consultar, use as views `perfil`, `treinos`, `pesos` e `saude`.
-- Sem push: os avisos de vacina e vermífugo ficam no Any.do. "Perguntar" (Claude) só existe na versão artefato.
+- Avisos: `GET /api/bergamota/avisos` (saúde da véspera em diante, treino do dia, peso há 7 dias ou mais). Web Push às 7h e bolinha no
+  ícone, como na C2M, com a mesma chave (`dados/ovelhas-vapid.pem`); inscrições em `push_inscricoes` do `bergamota.db`. `TAFONA_SEM_PUSH=1` desliga.
+- "Perguntar" (Claude) só existe na versão artefato.
 - Aba **Mais → Como funciona** explica o uso.
