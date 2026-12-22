@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bergamota</title>
+<meta name="claude:search" content="Aplicativo de adestramento de Border Collie para trabalho com ovelhas e gado. Mostra o treino do dia, um plano por idade em sete fases, aulas passo a passo com clicker, comandos com apito e figura animada, vacinas, peso, ração e diário. Cartões brancos sobre cor de lã, com um cão pastor desenhado. Também: app de cachorro, stockdog, puppy training.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--PWA--><base href="/bergamota/">
+<link rel="manifest" href="/bergamota/manifest.json"><link rel="icon" href="/bergamota/icone.png"><link rel="apple-touch-icon" href="/bergamota/icone.png">
+<meta name="theme-color" content="#ede4d3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bergamota"><meta name="format-detection" content="telephone=no"><!--/PWA-->
+<style>
+:root{color-scheme:light;--bg:#fff;--fundo:#f3efe4;--ink:#1d1d1d;--mut:#6b6b6b;--line:#e6e0d0;--soft:#f6f3ea;--campo:#2d241f;--link:#2d241f;--la:#ede4d3;--tag:#ef8a1d;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--fundo);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:inherit;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:21px;font-weight:800}h2{font-size:21px;margin:26px 0 10px;color:var(--campo)}h3{font-size:19px}p{margin:6px 0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+main{max-width:760px;margin:auto;padding:0 16px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#topo{position:sticky;top:0;z-index:5;background:var(--la);color:var(--campo);border-bottom:1px solid #d9ceb6;padding:9px 14px}
+#topo>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:11px}#topo svg{width:46px;height:46px;border-radius:12px;flex:none}#topo p{margin:0;font-size:14px;color:#6b5546}#topo span{flex:1}
+#topo button{background:var(--campo);color:var(--la);font-weight:800;border-radius:10px;padding:8px 14px}
+#cena{max-width:760px;margin:0 auto}#cena svg{display:block;width:100%;height:180px;background:#cfe0dd}
+</style>
+<header id="topo"><div><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ef8a1d"/><path d="M118 236Q66 150 84 84q8-14 26-4 62 30 96 84Z" fill="#17120f"/><path d="M394 236Q446 150 440 104q-4-14-22-8-70 14-112 68Z" fill="#17120f"/><path d="M116 140q30 14 60 46l-44 34q-20-44-16-80Z" fill="#6b4a3a"/><path d="M256 134c96 0 158 62 158 146 0 70-46 100-78 132-26 28-50 42-80 42s-54-14-80-42c-32-32-78-62-78-132 0-84 62-146 158-146Z" fill="#17120f"/><path d="M256 134c18 0 28 4 28 16 0 60 10 94 34 128 26 38 30 78 14 116-22 42-48 60-76 60s-54-18-76-60c-16-38-12-78 14-116 24-34 34-68 34-128 0-12 10-16 28-16Z" fill="#fff"/><ellipse cx="176" cy="268" rx="21" ry="23" fill="#c97a24"/><circle cx="178" cy="269" r="13" fill="#0b0807"/><circle cx="184" cy="262" r="5" fill="#fff"/><ellipse cx="336" cy="268" rx="21" ry="23" fill="#c97a24"/><circle cx="334" cy="269" r="13" fill="#0b0807"/><circle cx="340" cy="262" r="5" fill="#fff"/><path d="M256 338c26 0 42 10 42 24s-24 34-42 34-42-20-42-34 16-24 42-24Z" fill="#17120f"/><path d="M256 394v20M256 414q-18 16-38 6M256 414q18 16 38 6" stroke="#17120f" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M258 136q-6-34 8-60" stroke="#5a3d1c" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M264 92q26-54 92-46-22 56-92 46Z" fill="#3f8a3d"/></svg><span><h1 id="tit">Bergamota</h1><p id="sub">Carregando os dados dele…</p></span><button data-a="clicker">Clicker</button></div></header>
+<div id="cena"><svg viewBox="0 0 760 250" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Border Collie agachado cuidando de três ovelhas no campo">
+<path d="M0 120Q190 40 400 96T760 70V250H0Z" fill="#2f7a4a"/><path d="M0 165Q240 95 470 150T760 128V250H0Z" fill="#4b9a58"/><path d="M0 212Q260 160 520 200T760 190V250H0Z" fill="#7dbb5e"/>
+<g id="ov"><g transform="translate(505 118)"><path d="M12 34v16M20 36v15M38 36v15M46 34v16" stroke="#1b1512" stroke-width="5" stroke-linecap="round"/><path d="M6 24a12 12 0 0 1 9-17 14 14 0 0 1 24-2 13 13 0 0 1 14 16 11 11 0 0 1-8 17H14A10 10 0 0 1 6 24Z" fill="#f6efdf"/><path d="M8 30a10 10 0 0 0 6 8h31a11 11 0 0 0 8-17q-18 15-45 9Z" fill="#dccfb4"/><path d="M4 6q-12 2-11 14 1 8 8 8 9-1 11-13Z" fill="#1b1512"/><path d="M4 8q8-5 11 1-5 4-11 2Z" fill="#1b1512"/></g></g>
+<use href="#ov" x="72" y="-14"/><use href="#ov" x="128" y="8"/>
+<g transform="translate(212 118)">
+<ellipse cx="82" cy="96" rx="105" ry="8" fill="#4f8f3f"/>
+<path d="M24 52Q0 62-20 84q-8 10 4 8 24-4 46-22Z" fill="#15181a"/><path d="M-20 84q-8 10 4 8 10-2 18-7-10-6-14-9Z" fill="#fff"/>
+<path d="M38 62q-14 14-6 26l-6 6h20l6-22Z" fill="#0d0f10"/>
+<path d="M20 58Q26 34 58 36l52 2q22 0 32 10l4 22q-20 14-52 12l-44 0Q18 82 20 58Z" fill="#15181a"/>
+<path d="M52 82q40 4 88-10l-4 10q-40 14-78 8Z" fill="#fff"/>
+<path d="M34 66q22-6 30 10l-8 12h16v6H40q-14-12-6-28Z" fill="#15181a"/><path d="M56 88h16v6H50Z" fill="#fff"/>
+<path d="M112 74l18 14 22 1v6h-28l-24-14Z" fill="#fff"/><path d="M130 66l22 16 22 0v6h-26l-26-14Z" fill="#fff"/>
+<path d="M112 40q20-6 36 4l2 26q-18 8-30-2Z" fill="#fff"/>
+<path d="M136 34q10-10 24-7l12 5q10 6 26 12 6 4 1 9-12 6-30 5-22-1-32-10-6-8-1-14Z" fill="#15181a"/>
+<path d="M165 29q14 7 33 15 6 4 1 9-10 5-22 5-4-10-8-14-6-8-4-15Z" fill="#fff"/><path d="M194 43q8 2 6 7l-6 0Z" fill="#15181a"/>
+<path d="M142 34q-8-14 2-18 12 4 12 14Z" fill="#0d0f10"/><path d="M154 30q0-13 9-13 7 8 3 16Z" fill="#15181a"/><circle cx="167" cy="38" r="2.6" fill="#ffd02e"/>
+</g></svg></div>
+<main id="v"></main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
+nav div{max-width:760px;margin:auto;padding:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav button{padding:5px 2px;font-size:13px;font-weight:600;color:var(--mut);position:relative}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--campo);background:#e4d9c3;border-radius:10px}nav i{position:absolute;top:3px;left:calc(50% + 7px);width:11px;height:11px;border-radius:50%;background:#d8372a;border:2px solid var(--bg)}
+.card{background:#fff;border-radius:14px;padding:4px 14px;box-shadow:0 1px 4px #0001;margin-bottom:12px}.card .row:last-child,.card details:last-child{border-bottom:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}.row>span:first-child{flex:1}.row b{display:block;font-weight:600}
+.pt{display:flex;gap:5px;flex:none}.pt u{width:12px;height:12px;border-radius:50%;border:2px solid var(--link);text-decoration:none}.pt u.on{background:var(--link)}
+.go{background:var(--tag);color:#1d1206;font-weight:800;border-radius:12px;padding:10px 18px;min-height:48px}.go.w{width:100%;font-size:18px}
+.se{background:#e9e4d6;border:2px solid #e9e4d6;border-radius:12px;padding:8px 14px;font-weight:600}.se.on{background:var(--campo);border-color:var(--campo);color:#fff}
+.fx{display:flex;flex-wrap:wrap;gap:8px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ck{width:32px;height:32px;min-height:32px;border:2px solid var(--link);border-radius:7px;flex:none;color:transparent;font-weight:700;line-height:1}.ck.on{background:var(--campo);border-color:var(--campo);color:#fff}.cks{display:flex;gap:10px}
+.cx{background:#fff4d6;border-radius:14px;padding:14px 16px;margin:12px 0}.big{font:700 38px/1 system-ui,sans-serif}
+.al{color:var(--red);font-weight:600}
+details{border-bottom:1px solid var(--line)}summary{padding:13px 0;font-weight:600;cursor:pointer;font-size:17px}details[open]{padding-bottom:14px}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:7px 0}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar s{display:block;height:100%;background:var(--link)}
+input,select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}label{display:block;margin:12px 0 4px;font-weight:600}
+dialog{border:0;padding:0;margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+#d>div{padding:12px 16px 40px}.x{font-weight:600;color:var(--link);padding:0 12px 0 0}
+#clk{width:100%;height:150px;border-radius:14px;background:var(--campo);color:#fff;font:700 30px system-ui,sans-serif;margin:14px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}#clk:active{background:var(--tag);color:#17150a}
+html:has(dialog[open]){overflow:hidden}
+#campo{scroll-margin-top:80px;width:100%;display:block;border-radius:14px;background:#5c9a4f;margin:12px 0}
+#msg{position:fixed;left:16px;right:16px;bottom:92px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}#msg[hidden]{display:none}
+.m{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:10px;margin:10px 0;background:var(--soft)}.m.eu{background:var(--campo);color:#fff;margin-left:15%}
+</style>
+<nav><div id="n"></div></nav>
+<dialog id="d"><div></div></dialog>
+<div id="msg" role="status" hidden></div>
+<script src="conteudo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

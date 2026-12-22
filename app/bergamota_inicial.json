@@ -1,0 +1,85 @@
+{
+ "dog": {
+  "perfil": {
+   "nome": "Bergamota",
+   "nasc": "2026-11-11",
+   "sexo": "macho",
+   "raca": "Border Collie",
+   "kcal": 3800
+  }
+ },
+ "health": {
+  "v1": {
+   "tipo": "vacina",
+   "titulo": "Vacina Nobivac V8: 1ª dose",
+   "data": "2026-12-19",
+   "feito": "2026-12-19"
+  },
+  "v2": {
+   "tipo": "vacina",
+   "titulo": "Vacina Nobivac V8: 2ª dose",
+   "data": "2027-01-09",
+   "feito": null
+  },
+  "v3": {
+   "tipo": "vacina",
+   "titulo": "Vacina Nobivac V8: 3ª dose",
+   "data": "2027-01-31",
+   "feito": null
+  },
+  "v4": {
+   "tipo": "vacina",
+   "titulo": "Vacina Nobivac V8: 4ª dose",
+   "data": "2027-03-11",
+   "feito": null
+  },
+  "w1": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: 1ª dose",
+   "data": "2026-12-04",
+   "feito": "2026-12-04"
+  },
+  "w2": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: 2ª dose",
+   "data": "2026-12-28",
+   "feito": null
+  },
+  "w3": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: janeiro",
+   "data": "2027-01-28",
+   "feito": null
+  },
+  "w4": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: fevereiro",
+   "data": "2027-02-28",
+   "feito": null
+  },
+  "w5": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: março",
+   "data": "2027-03-28",
+   "feito": null
+  },
+  "w6": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: abril",
+   "data": "2027-04-28",
+   "feito": null
+  },
+  "w7": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: maio",
+   "data": "2027-05-28",
+   "feito": null
+  },
+  "w8": {
+   "tipo": "vermifugo",
+   "titulo": "Vermífugo Betimax: junho",
+   "data": "2027-06-28",
+   "feito": null
+  }
+ }
+}
