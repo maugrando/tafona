@@ -17,6 +17,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 
 import bergamota
+import bovinos
 import ovelhas
 
 BASE = Path(__file__).parent
@@ -25,6 +26,7 @@ DB = DADOS / "tafona.db"
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ovelhas.router)   # /ovelhas e /api/ovelhas/* (banco próprio: ovelhas.db)
+app.include_router(bovinos.router)   # /api/bovinos/* (banco próprio: bovinos.db), tela dentro do app F2M
 app.include_router(bergamota.router) # /bergamota e /api/bergamota/* (banco próprio: bergamota.db)
 
 
@@ -76,6 +78,7 @@ def criar_banco():
 def _inicio():
     criar_banco()
     ovelhas.criar_banco()
+    bovinos.criar_banco()
     bergamota.criar_banco()
     ovelhas.iniciar_push()
     bergamota.iniciar_push()

@@ -1346,6 +1346,12 @@ def _resumo_push():
     with closing(db()) as con:
         av = _alertas(con)
     importantes = [a for a in av if a["nivel"] in ("alto", "medio")]
+    try:   # F2M: o resumo das 7h junta ovinos e bovinos
+        import bovinos
+        importantes = [{**a, "texto": "Ovinos · " + a["texto"]} for a in importantes] + \
+                      [{**a, "texto": "Bovinos · " + a["texto"]} for a in bovinos.alertas_importantes()]
+    except Exception:
+        log.exception("avisos dos bovinos no resumo")
     if not importantes:
         return None
     linhas = [("🔴 " if a["nivel"] == "alto" else "🟠 ") + a["texto"] for a in importantes[:4]]

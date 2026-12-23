@@ -43,7 +43,8 @@
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
   .chip { border:2px solid var(--borda); background:#fff; border-radius:999px; padding:10px 14px; font-size:16px; font-weight:700; color:#333; }
   .chip.sel { background:var(--verde); color:#fff; border-color:var(--verde); }
-  .chip.sel.nao { background:var(--nao); border-color:var(--nao); }
+  .chip.sel.nao, .chip.sel.blq { background:var(--nao); border-color:var(--nao); }
+  .chip.sel.atn { background:var(--at); border-color:var(--at); }
   .chip.sel.at { background:var(--at); border-color:var(--at); }
   .lista .it { display:flex; align-items:center; gap:10px; padding:12px 4px; border-bottom:1px solid #eee; }
   .lista .it:last-child { border-bottom:0; }
@@ -162,6 +163,13 @@
   .sino { color:var(--verde); }
   body.sem-abas { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   body.sem-abas .rodape { display:none; }
+  #rodapeBv { display:none; }
+  body.esp-bv .rodape { display:none; } body.esp-bv #rodapeBv { display:block; }
+  .lote { border-top:1px solid var(--borda); padding:12px 0; } .lote:first-child { border-top:0; padding-top:0; }
+  .acoes-top { display:flex; gap:8px; margin-bottom:12px; } .acoes-top .b { flex:1; }
+  .card h3.sub { font-size:15px; margin:10px 0 6px; color:var(--cinza); } .card h3.sub:first-of-type { margin-top:0; }
+  #bvIaVacas .chip, #bvIaTouros .chip { text-align:left; }
+  #bvIaTouros .chip small { font-weight:500; color:inherit; opacity:.75; }
   .novo-animal { display:flex; justify-content:flex-end; margin:0 0 10px; }
   .home-esp { display:flex; align-items:center; gap:12px; cursor:pointer; }
   .home-esp .ic { font-size:30px; }
@@ -186,14 +194,15 @@
   <!-- ======================= INÍCIO (F2M) ======================= -->
   <section class="aba" id="aba-home">
     <div class="card home-esp" onclick="irEspecie('bovinos')" role="button" tabindex="0">
-      <div class="ic">🐄</div><div class="tx"><b>Bovinos</b><small id="homeBovinos">em construção</small></div><div>›</div>
+      <div class="ic">🐄</div><div class="tx"><b>Bovinos</b><small id="homeBovinos"></small></div><div>›</div>
     </div>
     <div class="card home-esp" onclick="irEspecie('ovinos')" role="button" tabindex="0">
       <div class="ic">🐑</div><div class="tx"><b>Ovinos</b><small id="homeOvinos"></small></div><div>›</div>
     </div>
     <div class="card">
       <h2 id="tituloAvisosHome">Avisos e tarefas</h2>
-      <div id="alertasHome"></div>
+      <h3 class="sub" id="subBvAvisos">🐄 Bovinos</h3><div id="alertasBvHome"></div>
+      <h3 class="sub">🐑 Ovinos</h3><div id="alertasHome"></div>
     </div>
     <div class="card">
       <h2>Próximos partos</h2>
@@ -201,14 +210,57 @@
     </div>
   </section>
 
-  <!-- ======================= BOVINOS (em construção) ======================= -->
-  <section class="aba" id="aba-bovinos">
-    <div class="card">
-      <h2>Bovinos</h2>
-      <p>Em construção. Esta parte vai ter rebanho com busca por brinco, raça por composição, inseminação e IATF por lote, banco de sêmen, diagnóstico de prenhez, partos, sanidade e movimentações.</p>
-      <p style="color:var(--cinza)">Os dados entram da planilha do gado.</p>
+  <!-- ======================= BOVINOS ======================= -->
+  <section class="aba" id="aba-bv-rebanho">
+    <div class="kpis" id="bvKpis"></div>
+    <div class="novo-animal" style="margin-top:12px"><button class="btn-top" onclick="bvNovoAnimal()">+ Animal</button></div>
+    <input id="bvBusca" type="search" placeholder="Buscar brinco" oninput="bvDesenharLista()" autocomplete="off" style="margin-bottom:8px">
+    <div class="chips" id="bvFiltro">
+      <button class="chip sel" data-f="ativos" onclick="bvFiltrar(this)">Ativos</button>
+      <button class="chip" data-f="F" onclick="bvFiltrar(this)">Fêmeas</button>
+      <button class="chip" data-f="M" onclick="bvFiltrar(this)">Machos</button>
+      <button class="chip" data-f="prenhe" onclick="bvFiltrar(this)">Prenhes</button>
+      <button class="chip" data-f="aguardando" onclick="bvFiltrar(this)">Aguardando diag.</button>
+      <button class="chip" data-f="todos" onclick="bvFiltrar(this)">Com baixas</button>
     </div>
+    <div class="card lista" id="bvLista"></div>
   </section>
+
+  <section class="aba" id="aba-bv-repro">
+    <div class="acoes-top"><button class="b p" onclick="bvNovaIA()">Nova inseminação</button><button class="b" onclick="bvAbrirParto()">Registrar parto</button></div>
+    <div class="card"><h2>Próximos partos</h2><div id="bvPartos"></div></div>
+    <div class="card"><h2>Inseminações</h2><div id="bvLotes"></div></div>
+  </section>
+
+  <section class="aba" id="aba-bv-semen">
+    <div class="novo-animal"><button class="btn-top" onclick="bvAbrirTouro()">+ Touro</button></div>
+    <div class="card lista" id="bvTouros"></div>
+  </section>
+
+  <section class="aba" id="aba-bv-sanidade">
+    <div class="card">
+      <h2>Registrar aplicação</h2>
+      <div class="chips" id="bvSanTipo"></div>
+      <div class="duas">
+        <div><label>Data</label><input type="date" id="bvSanData"></div>
+        <div><label>Repetir em (dias)</label><input type="number" id="bvSanRepete" placeholder="não repete" inputmode="numeric"></div>
+      </div>
+      <div class="chips" style="margin:8px 0 0">
+        <button class="chip mini" onclick="$('bvSanRepete').value=21">21 dias</button><button class="chip mini" onclick="$('bvSanRepete').value=30">30</button>
+        <button class="chip mini" onclick="$('bvSanRepete').value=180">6 meses</button><button class="chip mini" onclick="$('bvSanRepete').value=365">1 ano</button><button class="chip mini" onclick="$('bvSanRepete').value=''">não repete</button>
+      </div>
+      <div class="duas">
+        <div><label>Produto</label><input id="bvSanProduto"></div>
+        <div><label>Dose</label><input id="bvSanDose" placeholder="ex.: 5 ml"></div>
+      </div>
+      <div class="rotulo-linha">Animais <button class="chip mini" onclick="bvSelGrupo('todos')">Todos</button><button class="chip mini" onclick="bvSelGrupo('F')">Fêmeas</button><button class="chip mini" onclick="bvSelGrupo('jovens')">Bezerros</button><button class="chip mini" onclick="bvSelGrupo('nenhum')">Nenhum</button></div>
+      <div class="chips" id="bvSanAnimais"></div>
+      <label>Observação</label><input id="bvSanObs">
+      <button class="b p" style="width:100%;margin-top:12px" onclick="bvSalvarSanidade()">Registrar</button>
+    </div>
+    <div class="card"><h2>Histórico</h2><div class="lista" id="bvSanLista"></div></div>
+  </section>
+
 
   <!-- ======================= PAINEL ======================= -->
   <section class="aba" id="aba-painel">
@@ -343,6 +395,12 @@
       <p>Este app é o caderno das ovelhas: quem é quem, quem é filho de quem, quem pode cruzar com quem, o que cada animal tomou, quanto pesa e quanto custou. Quase tudo é por botão. Só se digita brinco, peso e valor.</p>
       <h3>Início, Bovinos e Ovinos</h3>
       <p>Tocar na marca leva para o <b>início</b>: resumo dos rebanhos, avisos e próximos partos. No alto, <b>Bovinos | Ovinos</b> troca a parte de baixo inteira. Com o app fechado ele abre no início; se você só saiu e voltou, continua onde estava. O <b>+ Animal</b> fica na aba Rebanho.</p>
+      <h3>Bovinos</h3>
+      <p><b>Rebanho:</b> busca por brinco e filtros (fêmeas, machos, prenhes, aguardando diagnóstico). A categoria (bezerra, novilha, vaca, garrote) sai da idade. Tocando no animal abre a ficha com pai, mãe, avós e bisavós, inseminações, filhos, sanidade e baixas.</p>
+      <p><b>Raça por composição:</b> no cadastro, "Calcular pelos pais" faz a média da mãe com o touro (ex.: vaca Wagyu com sêmen Angus dá ½ Angus ½ Wagyu). Também dá para informar à mão (raça + fração) ou deixar "não sei".</p>
+      <p><b>Reprodução:</b> "Nova inseminação" registra o lote inteiro de uma vez: escolha a data, o touro e toque nas vacas. Cada vaca mostra a raça que o bezerro vai ter e avisa parentesco (⛔ filha, irmã ou neta do touro; ⚠️ primos). Depois de 30 dias aparece o aviso para lançar o diagnóstico (🤰 prenhe / ⭕ vazia). Prenhe ganha previsão de parto (283 dias) e aviso 30 dias antes. No parto, o bezerro já nasce cadastrado com pai, mãe e raça.</p>
+      <p><b>Sêmen:</b> os touros do botijão, com doses usadas, % de prenhez e filhos.</p>
+      <p><b>Sanidade:</b> igual aos ovinos. Só avisa o que você cadastrar com data de repetição, 7 dias antes. O app não cria protocolo nenhum por conta.</p>
       <h3>Rotina sugerida</h3>
       <ul>
         <li><b>Chegou animal:</b> <b>+ Animal</b> no topo. Brinco, sexo, nascimento (pode ser aproximado), de onde veio e o valor pago. O valor vira despesa sozinho.</li>
@@ -381,7 +439,113 @@
   </div>
 </div>
 
+<div class="rodape" id="rodapeBv">
+  <div class="tabs">
+    <button class="tab" onclick="abaBv('rebanho',this)"><span class="ic">🐄</span>Rebanho</button>
+    <button class="tab" onclick="abaBv('repro',this)"><span class="ic">❤️</span>Reprodução</button>
+    <button class="tab" onclick="abaBv('semen',this)"><span class="ic">🧪</span>Sêmen</button>
+    <button class="tab" onclick="abaBv('sanidade',this)"><span class="ic">💉</span>Sanidade</button>
+  </div>
+</div>
+
 <!-- ======================= DIÁLOGOS ======================= -->
+<dialog id="dlgBvFicha" onclick="if(event.target===this)this.close()"><div id="bvFichaCorpo"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvFicha')">Fechar</button><button class="ok" onclick="bvEditar()">Editar</button></div>
+</dialog>
+
+<dialog id="dlgBvAnimal">
+  <h2 id="bvAnTitulo">Novo animal</h2>
+  <div class="duas">
+    <div><label>Brinco</label><input id="bvAnBrinco" autocomplete="off"></div>
+    <div><label>Nascimento</label><input type="date" id="bvAnNasc"></div>
+  </div>
+  <label>Sexo</label>
+  <div class="chips" id="bvAnSexo"><button class="chip" data-v="F" onclick="bvSel('bvAnSexo',this)">♀ Fêmea</button><button class="chip" data-v="M" onclick="bvSel('bvAnSexo',this)">♂ Macho</button></div>
+  <label>Origem</label>
+  <div class="chips" id="bvAnOrigem"><button class="chip" data-v="nascido" onclick="bvSel('bvAnOrigem',this)">Nascido aqui</button><button class="chip" data-v="comprado" onclick="bvSel('bvAnOrigem',this)">Comprado</button><button class="chip" data-v="transferido" onclick="bvSel('bvAnOrigem',this)">Transferido</button></div>
+  <div class="duas">
+    <div><label>Mãe</label><select id="bvAnMae" onchange="bvRacaAutoInfo()"></select></div>
+    <div><label>Pai / sêmen</label><select id="bvAnPai" onchange="bvRacaAutoInfo()"></select></div>
+  </div>
+  <div><label>Entrada na fazenda</label><input type="date" id="bvAnEntrada"></div>
+  <label>Raça</label>
+  <div class="chips" id="bvAnRacaModo"><button class="chip" data-v="auto" onclick="bvRacaModo('auto')">Calcular pelos pais</button><button class="chip" data-v="manual" onclick="bvRacaModo('manual')">Informar</button><button class="chip" data-v="nao" onclick="bvRacaModo('nao')">Não sei</button></div>
+  <p id="bvRacaInfo" style="margin:0;color:var(--cinza);font-size:15px"></p>
+  <div id="bvRacaEd"></div>
+  <label>Observações</label><textarea id="bvAnObs"></textarea>
+  <div class="erro" id="bvAnErro" style="display:none"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvAnimal')">Cancelar</button><button class="ok" onclick="bvSalvarAnimal()">Salvar</button></div>
+</dialog>
+
+<dialog id="dlgBvMov">
+  <h2>Movimentação</h2>
+  <p id="bvMovQuem" style="margin:0 0 4px;font-size:16px"></p>
+  <div class="chips" id="bvMovTipo"></div>
+  <div class="duas">
+    <div><label>Data</label><input type="date" id="bvMovData"></div>
+    <div><label>Valor (R$)</label><input id="bvMovValor" inputmode="decimal" placeholder="opcional"></div>
+  </div>
+  <label>Origem / destino</label><input id="bvMovDestino" placeholder="opcional">
+  <label>Observação</label><input id="bvMovObs">
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvMov')">Cancelar</button><button class="ok" onclick="bvSalvarMov()">Salvar</button></div>
+</dialog>
+
+<dialog id="dlgBvIA">
+  <h2>Nova inseminação</h2>
+  <div><label>Data</label><input type="date" id="bvIaData"></div>
+  <label>Touro / sêmen</label>
+  <div class="chips" id="bvIaTouros"></div>
+  <div id="bvIaVacasBox" style="display:none">
+    <div class="rotulo-linha">Vacas <button class="chip mini" onclick="bvIaAptas()">Todas aptas</button><button class="chip mini" onclick="selNenhum('bvIaVacas'); bvIaConta()">Nenhuma</button></div>
+    <p style="margin:0 0 6px;color:var(--cinza);font-size:14px">⛔ parente próximo do touro · ⚠️ primos · ⏳ esperando diagnóstico · embaixo, a raça do bezerro</p>
+    <div class="chips" id="bvIaVacas"></div>
+  </div>
+  <label>Observação (protocolo, inseminador…)</label><input id="bvIaObs">
+  <div class="erro" id="bvIaErro" style="display:none"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvIA')">Cancelar</button><button class="ok" id="bvIaBtn" onclick="bvSalvarIA()">Registrar</button></div>
+</dialog>
+
+<dialog id="dlgBvDiag">
+  <h2>Diagnóstico de prenhez</h2>
+  <p id="bvDiagInfo" style="margin:0;font-size:16px"></p>
+  <div><label>Data do diagnóstico</label><input type="date" id="bvDiagData"></div>
+  <div class="rotulo-linha">Marcar todas <button class="chip mini" onclick="bvDiagTodas('prenhe')">Prenhes</button><button class="chip mini" onclick="bvDiagTodas('vazia')">Vazias</button></div>
+  <div class="lista" id="bvDiagLista"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvDiag')">Cancelar</button><button class="ok" onclick="bvSalvarDiag()">Salvar</button></div>
+</dialog>
+
+<dialog id="dlgBvParto">
+  <h2>Registrar parto</h2>
+  <div class="duas">
+    <div><label>Vaca</label><select id="bvPtVaca" onchange="bvPartoInfo()"></select></div>
+    <div><label>Data</label><input type="date" id="bvPtData" onchange="bvPartoInfo()"></div>
+  </div>
+  <p id="bvPtInfo" style="margin:6px 0 0;color:var(--cinza);font-size:15px"></p>
+  <label>Bezerro</label>
+  <div class="chips" id="bvPtVivo"><button class="chip sel" data-v="1" onclick="bvSel('bvPtVivo',this); bvPtBez()">Nasceu</button><button class="chip" data-v="0" onclick="bvSel('bvPtVivo',this); bvPtBez()">Morto / aborto</button></div>
+  <div id="bvPtBezBox">
+    <div class="duas">
+      <div><label>Brinco do bezerro</label><input id="bvPtBrinco" autocomplete="off"></div>
+      <div><label>Sexo</label><div class="chips" id="bvPtSexo" style="margin:0"><button class="chip" data-v="F" onclick="bvSel('bvPtSexo',this)">♀</button><button class="chip" data-v="M" onclick="bvSel('bvPtSexo',this)">♂</button></div></div>
+    </div>
+  </div>
+  <label>Observação</label><input id="bvPtObs">
+  <div class="erro" id="bvPtErro" style="display:none"></div>
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvParto')">Cancelar</button><button class="ok" onclick="bvSalvarParto()">Salvar</button></div>
+</dialog>
+
+<dialog id="dlgBvTouro">
+  <h2 id="bvTTitulo">Touro do banco de sêmen</h2>
+  <div class="duas">
+    <div><label>Código</label><input id="bvTCodigo" placeholder="automático (T007…)"></div>
+    <div><label>Nome</label><input id="bvTNome"></div>
+  </div>
+  <label>Raça</label><div id="bvTRacaEd"></div>
+  <label>Observações</label><input id="bvTObs">
+  <div class="acoes"><button class="nao" onclick="fechar('dlgBvTouro')">Cancelar</button><button class="perigo" id="bvTApagar" onclick="bvApagarTouro()">Apagar</button><button class="ok" onclick="bvSalvarTouro()">Salvar</button></div>
+</dialog>
+
+
 <dialog id="dlgAnimal">
   <h2 id="dlgAnimalTitulo">Novo animal</h2>
   <div class="duas">
@@ -543,24 +707,30 @@ function mostrar(secao, esp) {
   $('aba-' + secao).classList.add('ativa');
   $('espBovinos').classList.toggle('on', esp === 'bovinos'); $('espOvinos').classList.toggle('on', esp === 'ovinos');
   $('espBovinos').setAttribute('aria-selected', esp === 'bovinos'); $('espOvinos').setAttribute('aria-selected', esp === 'ovinos');
-  document.body.classList.toggle('sem-abas', esp !== 'ovinos');
+  document.body.classList.toggle('sem-abas', !esp); document.body.classList.toggle('esp-bv', esp === 'bovinos');
   window.scrollTo(0, 0);
 }
 async function irHome() { mostrar('home', null); guardarLugar('home'); return carregarHome(); }
 function irEspecie(esp) {
-  if (esp === 'bovinos') { mostrar('bovinos', 'bovinos'); guardarLugar('bovinos'); return; }
+  if (esp === 'bovinos') return abaBv(BV.ultima || 'rebanho');
   const ult = E.ultimaAbaOvinos || 'painel';
   return aba(ult, document.querySelectorAll('.tab')[TABS_OVINOS.indexOf(ult)]);
 }
 async function carregarHome() {
-  const p = await api('/api/ovelhas/painel');
+  const [p, b] = await Promise.all([api('/api/ovelhas/painel'), api('/api/bovinos/painel').catch(() => null)]);
+  if (b) {
+    const cb = b.contagem;
+    $('homeBovinos').textContent = `${cb.total || 0} no rebanho · ${cb.vaca || 0} vacas${b.prenhes ? ' · ' + b.prenhes + ' prenhes' : ''}${b.aguardando ? ' · ' + b.aguardando + ' aguardando diag.' : ''}`;
+    BV.partosHome = b.partos; bvAvisosRecebidos(b.avisos, b.pendentes);
+  }
   const c = p.contagem;
   $('homeOvinos').textContent = `${c.total} no rebanho · ${c.ovelhas} ovelhas · ${c.carneiros} carneiro${c.carneiros === 1 ? '' : 's'}${c.cordeiros ? ' · ' + c.cordeiros + ' cordeiros' : ''}`;
   desenharAvisos(p.alertas); atualizarBolinha(p.pendentes);
   const grupos = {};
   for (const x of p.proximas_paricoes) { const k = x.de + x.ate + x.carneiro; (grupos[k] ||= {...x, n: 0}).n++; }
-  $('partosHome').innerHTML = p.proximas_paricoes.length ? Object.values(grupos).map(x =>
-    `<div class="al baixo">Ovinos: <b>${x.n} ovelha${x.n > 1 ? 's' : ''}</b> entre <b>${fd(x.de)}</b> e <b>${fd(x.ate)}</b></div>`).join('') : '<div class="vazio">Nenhum parto previsto.</div>';
+  const bvP = (BV.partosHome || []).map(x => `<div class="al baixo">Bovinos: <b>${x.n} vaca${x.n > 1 ? 's' : ''}</b> com parto previsto em <b>${fd(x.data)}</b></div>`);
+  const ovP = Object.values(grupos).map(x => `<div class="al baixo">Ovinos: <b>${x.n} ovelha${x.n > 1 ? 's' : ''}</b> entre <b>${fd(x.de)}</b> e <b>${fd(x.ate)}</b></div>`);
+  $('partosHome').innerHTML = bvP.concat(ovP).join('') || '<div class="vazio">Nenhum parto previsto.</div>';
 }
 function aba(nome, btn) {
   mostrar(nome, 'ovinos');
@@ -639,10 +809,11 @@ function desenharAvisos(lista) {
   $('alertas').innerHTML = html; $('alertasHome').innerHTML = html;
 }
 function atualizarBolinha(n) {
+  E.pendOv = n; n = n + (BV.pend || 0);
   for (const id of ['bolinha', 'bolinhaTab']) { const b = $(id); b.textContent = n > 9 ? '9+' : n; b.style.display = n ? 'block' : 'none'; }
   try { if ('setAppBadge' in navigator) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (_) {}
 }
-async function atualizarAvisos() { try { const j = await api('/api/ovelhas/avisos'); atualizarBolinha(j.pendentes); return j; } catch (_) {} }
+async function atualizarAvisos() { bvAtualizarAvisos(); try { const j = await api('/api/ovelhas/avisos'); atualizarBolinha(j.pendentes); return j; } catch (_) {} }
 function irAvisos() { irHome(); setTimeout(() => $('tituloAvisosHome').scrollIntoView({behavior: 'smooth', block: 'start'}), 300); }
 async function estadoAviso(i, acao) {
   const a = E.avisos[i];
@@ -1010,6 +1181,362 @@ async function salvarPesagens() {
 }
 async function salvarConfig() { E.config = await api('/api/ovelhas/config', {method: 'POST', body: {raca_padrao: $('cfgRaca').value, nome_rebanho: $('cfgNome').value}}); $('tituloApp').textContent = E.config.nome_rebanho || 'F2M'; toast('Salvo'); }
 
+// ================================================================ BOVINOS
+const BV = {animais: [], touros: [], racas: [], filtro: 'ativos', avisos: [], pend: 0, raca: {}, racaT: {}, ultima: null};
+const BV_TABS = ['rebanho', 'repro', 'semen', 'sanidade'];
+const FRACOES = [[1, '1'], [0.75, '¾'], [0.5, '½'], [0.375, '⅜'], [0.25, '¼'], [0.125, '⅛']];
+const REPRO = {prenhe: ['🤰', 'Prenhe'], aguardando: ['⏳', 'Aguardando diag.'], vazia: ['⭕', 'Vazia'], pariu: ['✅', 'Pariu']};
+const ordBrinco = (a, b) => String(a).localeCompare(String(b), 'pt', {numeric: true});
+
+function abaBv(nome, btn) {
+  mostrar('bv-' + nome, 'bovinos');
+  document.querySelectorAll('#rodapeBv .tab').forEach(t => t.classList.remove('ativa'));
+  (btn || document.querySelectorAll('#rodapeBv .tab')[BV_TABS.indexOf(nome)]).classList.add('ativa');
+  BV.ultima = nome; guardarLugar('bovinos', nome);
+  return ({rebanho: bvRebanho, repro: bvRepro, semen: bvSemen, sanidade: bvSanidade})[nome]();
+}
+function bvSel(id, btn) { $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); btn.classList.add('sel'); }
+const bvValor = id => { const c = $(id).querySelector('.chip.sel'); return c ? c.dataset.v : null; };
+function bvMarcar(id, v) { $(id).querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c.dataset.v === String(v))); }
+
+async function bvCarregar() {
+  const j = await api('/api/bovinos/animais');
+  BV.animais = j.animais; BV.touros = j.touros; BV.racas = j.racas;
+  BV.ativos = j.animais.filter(a => a.situacao === 'ativo');
+}
+
+// ---- rebanho
+async function bvRebanho() {
+  const [p] = await Promise.all([api('/api/bovinos/painel'), bvCarregar()]);
+  const c = p.contagem;
+  $('bvKpis').innerHTML = [[c.total || 0, 'no rebanho'], [c.vaca || 0, 'vacas'], [(c.novilha || 0), 'novilhas'],
+    [(c.bezerra || 0) + (c.bezerro || 0), 'bezerros'], [p.prenhes, 'prenhes'], [p.aguardando, 'aguardando diag.']]
+    .map(([n, r]) => `<div class="kpi"><div class="n">${n}</div><div class="r">${r}</div></div>`).join('');
+  bvAvisosRecebidos(p.avisos, p.pendentes);
+  bvDesenharLista();
+}
+function bvFiltrar(btn) { bvSel('bvFiltro', btn); BV.filtro = btn.dataset.f; bvDesenharLista(); }
+function bvDesenharLista() {
+  const q = ($('bvBusca').value || '').trim().toLowerCase();
+  let l = BV.filtro === 'todos' ? BV.animais : BV.ativos;
+  if (BV.filtro === 'F' || BV.filtro === 'M') l = l.filter(a => a.sexo === BV.filtro);
+  if (BV.filtro === 'prenhe' || BV.filtro === 'aguardando') l = l.filter(a => a.repro === BV.filtro);
+  if (q) l = l.filter(a => a.brinco.toLowerCase().includes(q));
+  $('bvLista').innerHTML = l.length ? l.map(a => `
+    <div class="it" onclick="bvFicha(${a.id})">
+      <div class="ic ${a.sexo === 'M' ? 'm' : ''}">${a.sexo === 'M' ? '🐂' : '🐄'}</div>
+      <div class="tx"><b>${esc(a.brinco)}</b>${a.repro && REPRO[a.repro] ? `<span class="pill">${REPRO[a.repro][0]} ${REPRO[a.repro][1]}</span>` : ''}${a.situacao !== 'ativo' ? `<span class="pill off">${esc(a.situacao)}</span>` : ''}
+        <small>${esc(a.categoria)}${a.idade ? ' · ' + esc(a.idade) : ''} · ${esc(a.raca_txt)}</small>
+        ${a.pai_txt || a.mae_brinco ? `<small>pai ${esc(a.pai_txt || '?')} · mãe ${esc(a.mae_brinco || '?')}</small>` : ''}</div>
+      <div class="dir">${a.parto_previsto && a.repro === 'prenhe' ? `<small>parto</small>${fd(a.parto_previsto).slice(0, 5)}` : ''}</div>
+    </div>`).join('') : '<div class="vazio">Nenhum animal.</div>';
+}
+
+async function bvFicha(id) {
+  const a = await api('/api/bovinos/animais/' + id); BV.ficha = a;
+  const g = a.genealogia, linha = (r, v) => v ? `<tr><td style="color:var(--cinza);padding:3px 10px 3px 0">${r}</td><td><b>${esc(v)}</b></td></tr>` : '';
+  const bis = g.bisavos.filter(Boolean);
+  $('bvFichaCorpo').innerHTML = `
+    <h2 style="margin-bottom:2px">${a.sexo === 'M' ? '🐂' : '🐄'} ${esc(a.brinco)}${a.situacao !== 'ativo' ? ` <span class="pill off">${esc(a.situacao)}${a.saida ? ' ' + fd(a.saida) : ''}</span>` : ''}</h2>
+    <p style="margin:0 0 8px;font-size:16px">${esc(a.categoria)} · ${a.sexo === 'F' ? 'fêmea' : 'macho'}${a.nascimento ? ` · nasceu ${fd(a.nascimento)} (${esc(a.idade)})` : ''}<br>
+      <b>${esc(a.raca_txt)}</b> · ${({nascido: 'nascido aqui', comprado: 'comprado', transferido: 'transferido', outra: 'outra origem'})[a.origem] || ''}${a.entrada ? ' em ' + fd(a.entrada) : ''}
+      ${a.repro && REPRO[a.repro] ? `<br>${REPRO[a.repro][0]} ${REPRO[a.repro][1]}${a.parto_previsto && a.repro !== 'pariu' ? ' · parto previsto ' + fd(a.parto_previsto) : ''}` : ''}</p>
+    ${a.obs ? `<p style="margin:0 0 8px;color:var(--cinza)">${esc(a.obs)}</p>` : ''}
+    <h3>Genealogia</h3>
+    <table style="font-size:15px">${linha('Pai', g.pai)}${linha('Mãe', g.mae)}${linha('Avô paterno', g.avo_paterno)}${linha('Avó paterna', g.avo_paterna)}${linha('Avô materno', g.avo_materno)}${linha('Avó materna', g.avo_materna)}${bis.length ? linha('Bisavós', bis.join(', ')) : ''}</table>
+    ${!g.pai && !g.mae ? '<p style="color:var(--cinza);margin:0">Sem pai e mãe cadastrados.</p>' : ''}
+    ${a.ias.length ? `<h3>Inseminações</h3>${a.ias.map(i => `<div class="al baixo" style="margin-bottom:6px">${fd(i.data)} · ${esc(i.touro)} · ${i.parto ? `✅ pariu ${fd(i.parto.data)}${i.parto.bezerro ? ' · ' + esc(i.parto.bezerro) : ''}` : i.diag === 'prenhe' ? '🤰 prenhe · parto ' + fd(i.parto_previsto) : i.diag === 'vazia' ? '⭕ vazia' : '⏳ aguardando diagnóstico'}</div>`).join('')}` : ''}
+    ${a.filhos_lista.length ? `<h3>Filhos (${a.filhos_lista.length})</h3><div class="chips">${a.filhos_lista.map(f => `<button class="chip" onclick="bvFicha(${f.id})">${f.sexo === 'M' ? '♂' : '♀'} ${esc(f.brinco)}</button>`).join('')}</div>` : ''}
+    ${a.sanidade.length ? `<h3>Sanidade</h3>${a.sanidade.map(s => `<div style="font-size:15px;padding:3px 0">${fd(s.data)} · ${esc(s.tipo)}${s.produto ? ' · ' + esc(s.produto) : ''}${s.proxima ? ' · próxima ' + fd(s.proxima) : ''}</div>`).join('')}` : ''}
+    ${a.movimentos.length ? `<h3>Movimentações</h3>${a.movimentos.map(m => `<div style="font-size:15px;padding:3px 0">${fd(m.data)} · ${esc(m.tipo)}${m.destino ? ' · ' + esc(m.destino) : ''}${m.valor ? ' · ' + R$(m.valor) : ''} <button class="link" onclick="bvApagarMov(${m.id})">apagar</button></div>`).join('')}` : ''}
+    <div class="acs" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="b s" onclick="bvAbrirMov()">Movimentação / baixa</button><button class="link" onclick="bvApagarAnimal()">apagar animal</button></div>`;
+  if (!$('dlgBvFicha').open) $('dlgBvFicha').showModal(); else $('dlgBvFicha').scrollTop = 0;
+}
+
+// ---- cadastro
+function bvOpcoesPais(maeId, pai) {
+  const femeas = BV.animais.filter(a => a.sexo === 'F' && (!BV.editId || a.id !== BV.editId)).sort((x, y) => ordBrinco(x.brinco, y.brinco));
+  const machos = BV.animais.filter(a => a.sexo === 'M' && (!BV.editId || a.id !== BV.editId));
+  $('bvAnMae').innerHTML = '<option value="">Desconhecida / de fora</option>' + femeas.map(a => `<option value="${a.id}" ${a.id === maeId ? 'selected' : ''}>${esc(a.brinco)}</option>`).join('');
+  $('bvAnPai').innerHTML = '<option value="">Desconhecido</option>'
+    + `<optgroup label="Banco de sêmen">${BV.touros.map(t => `<option value="T${t.id}" ${pai === 'T' + t.id ? 'selected' : ''}>${esc(t.codigo)}${t.nome ? ' · ' + esc(t.nome) : ''} (${esc(t.raca_txt)})</option>`).join('')}</optgroup>`
+    + (machos.length ? `<optgroup label="Touros da fazenda">${machos.map(a => `<option value="A${a.id}" ${pai === 'A' + a.id ? 'selected' : ''}>${esc(a.brinco)}</option>`).join('')}</optgroup>` : '');
+}
+async function bvNovoAnimal() {
+  await bvCarregar(); BV.editId = null;
+  $('bvAnTitulo').textContent = 'Novo animal';
+  for (const id of ['bvAnBrinco', 'bvAnNasc', 'bvAnEntrada', 'bvAnObs']) $(id).value = '';
+  bvMarcar('bvAnSexo', 'F'); bvMarcar('bvAnOrigem', 'nascido'); bvOpcoesPais(null, '');
+  BV.raca = {}; bvRacaModo('nao'); erroEm('bvAnErro', '');
+  $('dlgBvAnimal').showModal();
+}
+async function bvEditar() {
+  const a = BV.ficha; await bvCarregar(); BV.editId = a.id;
+  $('bvAnTitulo').textContent = 'Editar ' + a.brinco;
+  $('bvAnBrinco').value = a.brinco; $('bvAnNasc').value = a.nascimento || ''; $('bvAnEntrada').value = a.entrada || ''; $('bvAnObs').value = a.obs || '';
+  bvMarcar('bvAnSexo', a.sexo); bvMarcar('bvAnOrigem', a.origem);
+  bvOpcoesPais(a.mae_id, a.pai_touro_id ? 'T' + a.pai_touro_id : a.pai_animal_id ? 'A' + a.pai_animal_id : '');
+  BV.raca = {...(a.raca || {})}; bvRacaModo(a.raca ? 'manual' : 'nao'); erroEm('bvAnErro', '');
+  fechar('dlgBvFicha'); $('dlgBvAnimal').showModal();
+}
+function racaDe(chave) {
+  if (!chave) return null;
+  if (chave[0] === 'T') { const t = BV.touros.find(x => 'T' + x.id === chave); return t ? t.raca : null; }
+  const a = BV.animais.find(x => String(x.id) === String(chave).replace('A', '')); return a ? a.raca : null;
+}
+function racaFilhoJs(m, p) {
+  m = m || {'?': 1}; p = p || {'?': 1};
+  if (m['?'] === 1 && p['?'] === 1) return null;
+  const o = {}; for (const c of [m, p]) for (const [k, f] of Object.entries(c)) o[k] = (o[k] || 0) + f / 2; return o;
+}
+function racaTxtJs(r) {
+  if (!r || !Object.keys(r).length) return 'raça desconhecida';
+  const ks = Object.entries(r).sort((a, b) => (a[0] === '?') - (b[0] === '?') || b[1] - a[1]);
+  if (ks.length === 1) return ks[0][0] === '?' ? 'raça desconhecida' : ks[0][0];
+  const simb = f => { const x = FRACOES.find(([v]) => Math.abs(v - f) < 1e-6); return x ? x[1] : Math.round(f * 100) + '%'; };
+  return ks.map(([k, f]) => simb(f) + ' ' + (k === '?' ? 'desconhecida' : k)).join(' ');
+}
+function bvRacaAutoInfo() {
+  if (BV.racaModo !== 'auto') return;
+  const r = racaFilhoJs(racaDe($('bvAnMae').value ? 'A' + $('bvAnMae').value : null), racaDe($('bvAnPai').value));
+  $('bvRacaInfo').textContent = r ? 'Fica: ' + racaTxtJs(r) : 'Escolha a mãe e o pai para calcular.';
+}
+function bvRacaModo(m) {
+  BV.racaModo = m; bvMarcar('bvAnRacaModo', m);
+  $('bvRacaInfo').textContent = m === 'nao' ? 'Fica como raça desconhecida.' : '';
+  $('bvRacaEd').innerHTML = ''; if (m === 'manual') bvRacaEditor('bvRacaEd', BV.raca); if (m === 'auto') bvRacaAutoInfo();
+}
+// editor de composição: escolhe a raça e a fração
+function bvRacaEditor(id, comp) {
+  const tot = Object.values(comp).reduce((s, f) => s + f, 0);
+  $(id).innerHTML = `
+    <div class="chips" style="margin:4px 0">${Object.entries(comp).map(([k, f]) => `<button class="chip sel" onclick="bvRacaTira('${id}','${esc(k)}')">${esc(f >= 1 - 1e-6 ? k : (FRACOES.find(([v]) => Math.abs(v - f) < 1e-6) || [0, Math.round(f * 100) + '%'])[1] + ' ' + k)} ✕</button>`).join('') || '<span style="color:var(--cinza)">Escolha a raça e quanto dela o animal tem.</span>'}</div>
+    ${tot && Math.abs(tot - 1) > 1e-6 ? `<p style="margin:0;color:var(--at);font-size:14px">Soma ${Math.round(tot * 100)}%: falta ${Math.round((1 - tot) * 100)}% (o que faltar fica como desconhecida).</p>` : ''}
+    <div class="duas"><div><select id="${id}R">${BV.racas.concat(['Outra']).map(r => `<option>${esc(r)}</option>`).join('')}</select></div>
+      <div class="chips" style="margin:0">${FRACOES.map(([v, s]) => `<button class="chip mini" onclick="bvRacaPoe('${id}',${v})">${s}</button>`).join('')}</div></div>`;
+}
+function bvRacaComp(id) { return id === 'bvRacaEd' ? BV.raca : BV.racaT; }
+function bvRacaPoe(id, f) { const c = bvRacaComp(id), r = $(id + 'R').value; c[r] = Math.min(1, (c[r] || 0) + f); bvRacaEditor(id, c); }
+function bvRacaTira(id, k) { const c = bvRacaComp(id); delete c[k]; bvRacaEditor(id, c); }
+function bvRacaFinal(comp) { const tot = Object.values(comp).reduce((s, f) => s + f, 0); if (!tot) return null; const o = {...comp}; if (tot < 1 - 1e-6) o['?'] = 1 - tot; return o; }
+async function bvSalvarAnimal() {
+  const body = {id: BV.editId, brinco: $('bvAnBrinco').value, sexo: bvValor('bvAnSexo'), nascimento: $('bvAnNasc').value, origem: bvValor('bvAnOrigem'),
+    entrada: $('bvAnEntrada').value, mae_id: $('bvAnMae').value || null, pai: $('bvAnPai').value, obs: $('bvAnObs').value,
+    raca_auto: BV.racaModo === 'auto', raca: BV.racaModo === 'manual' ? bvRacaFinal(BV.raca) : null};
+  try { const r = await api('/api/bovinos/animais', {method: 'POST', body}); fechar('dlgBvAnimal'); toast(BV.editId ? 'Alterado' : 'Animal cadastrado'); await bvRebanho(); bvFicha(r.id); }
+  catch (e) { erroEm('bvAnErro', e.message); }
+}
+async function bvApagarAnimal() {
+  if (!confirm(`Apagar ${BV.ficha.brinco} e tudo dele (inseminações, sanidade, movimentações)? Para venda ou morte use "Movimentação / baixa".`)) return;
+  await api('/api/bovinos/animais/' + BV.ficha.id, {method: 'DELETE'}); fechar('dlgBvFicha'); toast('Apagado'); bvRebanho();
+}
+function bvAbrirMov() {
+  $('bvMovQuem').textContent = BV.ficha.brinco;
+  $('bvMovTipo').innerHTML = ['Venda', 'Descarte', 'Morte', 'Transferência', 'Compra', 'Entrada'].map(t => `<button class="chip" data-v="${t}" onclick="bvSel('bvMovTipo',this)">${t}</button>`).join('');
+  $('bvMovData').value = hoje(); for (const id of ['bvMovValor', 'bvMovDestino', 'bvMovObs']) $(id).value = '';
+  $('dlgBvMov').showModal();
+}
+async function bvSalvarMov() {
+  const tipo = bvValor('bvMovTipo'); if (!tipo) return toast('Escolha o tipo');
+  try { await api(`/api/bovinos/animais/${BV.ficha.id}/movimento`, {method: 'POST', body: {tipo, data: $('bvMovData').value, valor: $('bvMovValor').value, destino: $('bvMovDestino').value, obs: $('bvMovObs').value}});
+    fechar('dlgBvMov'); toast('Registrado'); await bvRebanho(); bvFicha(BV.ficha.id); } catch (e) { toast(e.message); }
+}
+async function bvApagarMov(id) { if (!confirm('Apagar essa movimentação?')) return; await api('/api/bovinos/movimentos/' + id, {method: 'DELETE'}); await bvRebanho(); bvFicha(BV.ficha.id); }
+
+// ---- reprodução
+async function bvRepro() {
+  const [r] = await Promise.all([api('/api/bovinos/reproducao'), bvCarregar()]);
+  BV.lotes = r.lotes; BV.touros = r.touros;
+  const partos = {};
+  for (const l of r.lotes) for (const i of l.ias) if (i.diag === 'prenhe' && !i.parto) (partos[i.parto_previsto] ||= []).push(i.vaca);
+  $('bvPartos').innerHTML = Object.keys(partos).length ? Object.entries(partos).sort().map(([dt, vs]) =>
+    `<div class="al baixo"><b>${fd(dt)}</b> · ${vs.length} vaca(s): ${vs.sort(ordBrinco).map(esc).join(', ')}</div>`).join('')
+    : '<div class="vazio">Nenhuma vaca com prenhez confirmada esperando parto.</div>';
+  $('bvLotes').innerHTML = r.lotes.length ? r.lotes.map((l, n) => {
+    const c = {prenhe: 0, vazia: 0, aguardando: 0, pariu: 0};
+    for (const i of l.ias) c[i.parto ? 'pariu' : i.diag || 'aguardando']++;
+    const porTouro = {}; for (const i of l.ias) (porTouro[i.touro] ||= []).push(i);
+    return `<div class="lote">
+      <b style="font-size:17px">${fd(l.data)}</b> · ${l.ias.length} vaca(s) · parto previsto ${fd(l.parto_previsto)}
+      <div style="font-size:14px;color:var(--cinza);margin:2px 0 6px">${c.pariu ? `✅ ${c.pariu} pariu · ` : ''}🤰 ${c.prenhe} prenhe · ⭕ ${c.vazia} vazia · ⏳ ${c.aguardando} aguardando</div>
+      ${Object.entries(porTouro).map(([t, is]) => `<div style="font-size:15px;margin-bottom:4px"><b>${esc(t)}:</b> ${is.sort((a, b) => ordBrinco(a.vaca, b.vaca)).map(i => `${i.parto ? '✅' : i.diag === 'prenhe' ? '🤰' : i.diag === 'vazia' ? '⭕' : '⏳'}${esc(i.vaca)}`).join(', ')}</div>`).join('')}
+      <div class="acs" style="display:flex;gap:8px;margin-top:6px"><button class="b s" onclick="bvAbrirDiag('${l.data}')">Diagnóstico</button></div></div>`;
+  }).join('') : '<div class="vazio">Nenhuma inseminação.</div>';
+}
+async function bvNovaIA() {
+  await bvCarregar(); $('bvIaData').value = hoje(); $('bvIaObs').value = ''; erroEm('bvIaErro', ''); BV.iaTouro = null;
+  const machos = BV.ativos.filter(a => a.sexo === 'M' && (a.idade_meses == null || a.idade_meses >= 12));
+  $('bvIaTouros').innerHTML = BV.touros.map(t => `<button class="chip" data-v="T${t.id}" onclick="bvIaTouro(this)">🧪 ${esc(t.codigo)}${t.nome ? ' · ' + esc(t.nome) : ''} <small>${esc(t.raca_txt)}</small></button>`).join('')
+    + machos.map(a => `<button class="chip" data-v="A${a.id}" onclick="bvIaTouro(this)">🐂 ${esc(a.brinco)} <small>${esc(a.raca_txt)}</small></button>`).join('');
+  $('bvIaVacasBox').style.display = 'none'; bvIaConta();
+  $('dlgBvIA').showModal();
+}
+async function bvIaTouro(btn) {
+  bvSel('bvIaTouros', btn); BV.iaTouro = btn.dataset.v;
+  const marcadas = new Set(selecionados('bvIaVacas'));
+  const r = await api('/api/bovinos/cruzamento?touro=' + BV.iaTouro);
+  BV.iaFemeas = r.femeas.filter(f => f.categoria !== 'bezerra');
+  $('bvIaVacas').innerHTML = BV.iaFemeas.sort((a, b) => ordBrinco(a.brinco, b.brinco)).map(f => `
+    <button class="chip ${marcadas.has(f.id) ? 'sel' : ''} ${f.nivel === 'bloqueado' ? 'blq' : f.nivel === 'atencao' ? 'atn' : ''}" data-id="${f.id}" data-nivel="${f.nivel}" onclick="bvIaVaca(this)" title="${esc(f.parentesco)}">
+      ${f.nivel === 'bloqueado' ? '⛔ ' : f.nivel === 'atencao' ? '⚠️ ' : ''}${esc(f.brinco)}${f.repro === 'prenhe' ? ' 🤰' : f.repro === 'aguardando' ? ' ⏳' : ''}<small style="display:block;font-weight:500;font-size:12px">${esc(f.categoria)} · bezerro ${esc(f.bezerro)}</small></button>`).join('');
+  $('bvIaVacasBox').style.display = ''; bvIaConta();
+}
+function bvIaVaca(btn) {
+  if (!btn.classList.contains('sel')) {
+    const f = BV.iaFemeas.find(x => x.id === +btn.dataset.id);
+    if (f.nivel === 'bloqueado' && !confirm(`${f.brinco}: ${f.parentesco}. Marcar mesmo assim?`)) return;
+    if (f.repro === 'prenhe' && !confirm(`${f.brinco} está prenhe. Marcar mesmo assim?`)) return;
+    if (f.repro === 'aguardando' && !confirm(`${f.brinco} foi inseminada e ainda espera diagnóstico. Marcar mesmo assim?`)) return;
+  }
+  btn.classList.toggle('sel'); bvIaConta();
+}
+function bvIaAptas() { $('bvIaVacas').querySelectorAll('.chip').forEach(c => { const f = BV.iaFemeas.find(x => x.id === +c.dataset.id); c.classList.toggle('sel', f.nivel !== 'bloqueado' && f.repro !== 'prenhe' && f.repro !== 'aguardando'); }); bvIaConta(); }
+function bvIaConta() { const n = selecionados('bvIaVacas').length; $('bvIaBtn').textContent = n ? `Registrar ${n} inseminação(ões)` : 'Registrar'; }
+async function bvSalvarIA() {
+  const vacas = selecionados('bvIaVacas');
+  if (!BV.iaTouro) return erroEm('bvIaErro', 'Escolha o touro');
+  if (!vacas.length) return erroEm('bvIaErro', 'Escolha as vacas');
+  try { await api('/api/bovinos/ias', {method: 'POST', body: {data: $('bvIaData').value, touro: BV.iaTouro, vacas, obs: $('bvIaObs').value}});
+    fechar('dlgBvIA'); toast(`${vacas.length} inseminação(ões) registrada(s)`); bvRepro(); bvAtualizarAvisos(); } catch (e) { erroEm('bvIaErro', e.message); }
+}
+async function bvAbrirDiag(dataLote) {
+  if (!BV.lotes) { const r = await api('/api/bovinos/reproducao'); BV.lotes = r.lotes; }
+  const l = BV.lotes.find(x => x.data === dataLote); if (!l) return toast('Lote não encontrado');
+  BV.diagLote = l.ias.filter(i => !i.parto); BV.diagSel = Object.fromEntries(BV.diagLote.map(i => [i.id, i.diag]));
+  $('bvDiagInfo').textContent = `Inseminadas em ${fd(l.data)} (${BV.diagLote.length} sem parto).`;
+  $('bvDiagData').value = hoje(); bvDiagDesenhar(); $('dlgBvDiag').showModal();
+}
+function bvDiagDesenhar() {
+  $('bvDiagLista').innerHTML = BV.diagLote.sort((a, b) => ordBrinco(a.vaca, b.vaca)).map(i => `
+    <div class="it"><div class="tx"><b>${esc(i.vaca)}</b><small>${esc(i.touro)}</small></div>
+      <div class="chips" style="margin:0;flex-wrap:nowrap">
+        <button class="chip ${BV.diagSel[i.id] === 'prenhe' ? 'sel' : ''}" onclick="bvDiagMarca(${i.id},'prenhe')">🤰</button>
+        <button class="chip ${BV.diagSel[i.id] === 'vazia' ? 'sel blq' : ''}" onclick="bvDiagMarca(${i.id},'vazia')">⭕</button>
+        <button class="chip ${!BV.diagSel[i.id] ? 'sel atn' : ''}" onclick="bvDiagMarca(${i.id},null)">⏳</button>
+        <button class="chip" onclick="bvApagarIA(${i.id})" aria-label="Apagar inseminação">🗑</button></div></div>`).join('');
+}
+function bvDiagMarca(id, v) { BV.diagSel[id] = v; bvDiagDesenhar(); }
+function bvDiagTodas(v) { for (const i of BV.diagLote) BV.diagSel[i.id] = v; bvDiagDesenhar(); }
+async function bvSalvarDiag() {
+  await api('/api/bovinos/ias/diagnostico', {method: 'POST', body: {data: $('bvDiagData').value, itens: BV.diagLote.map(i => ({id: i.id, diag: BV.diagSel[i.id]}))}});
+  fechar('dlgBvDiag'); toast('Diagnóstico salvo'); BV.lotes = null; bvAtualizarAvisos();
+  if ($('aba-bv-repro').classList.contains('ativa')) bvRepro(); else if ($('aba-home').classList.contains('ativa')) carregarHome();
+}
+async function bvApagarIA(id) {
+  const i = BV.diagLote.find(x => x.id === id);
+  if (!confirm(`Apagar a inseminação de ${i.vaca} (${fd(i.data)})?`)) return;
+  try { await api('/api/bovinos/ias/' + id, {method: 'DELETE'}); BV.diagLote = BV.diagLote.filter(x => x.id !== id); bvDiagDesenhar(); BV.lotes = null; toast('Apagada'); } catch (e) { toast(e.message); }
+}
+async function bvAbrirParto(prev) {
+  await bvCarregar();
+  const fem = BV.ativos.filter(a => a.sexo === 'F' && (a.idade_meses == null || a.idade_meses >= 12));
+  const ord = fem.sort((a, b) => (b.repro === 'prenhe') - (a.repro === 'prenhe') || ordBrinco(a.brinco, b.brinco));
+  $('bvPtVaca').innerHTML = '<option value="">Escolha a vaca</option>' + ord.map(a => `<option value="${a.id}">${esc(a.brinco)}${a.repro === 'prenhe' ? ' · prenhe, parto ' + fd(a.parto_previsto) : ''}</option>`).join('');
+  if (prev) { const v = ord.find(a => a.parto_previsto === prev && a.repro === 'prenhe'); if (v) $('bvPtVaca').value = v.id; }
+  $('bvPtData').value = hoje(); for (const id of ['bvPtBrinco', 'bvPtObs']) $(id).value = '';
+  bvMarcar('bvPtVivo', '1'); bvMarcar('bvPtSexo', ''); bvPtBez(); erroEm('bvPtErro', ''); bvPartoInfo();
+  $('dlgBvParto').showModal();
+}
+function bvPtBez() { $('bvPtBezBox').style.display = bvValor('bvPtVivo') === '1' ? '' : 'none'; }
+function bvPartoInfo() {
+  const v = BV.animais.find(a => a.id === +$('bvPtVaca').value);
+  if (!v) return $('bvPtInfo').textContent = '';
+  if (!v.ultima_ia) return $('bvPtInfo').textContent = 'Sem inseminação registrada: o bezerro fica sem pai.';
+  const t = BV.lotes && BV.lotes.flatMap(l => l.ias).find(i => i.vaca_id === v.id && i.data === v.ultima_ia);
+  $('bvPtInfo').textContent = `Inseminada em ${fd(v.ultima_ia)}${t ? ' com ' + t.touro : ''}. O bezerro já sai com pai, mãe e raça calculada.`;
+}
+async function bvSalvarParto() {
+  const vivo = bvValor('bvPtVivo') === '1';
+  const body = {vaca_id: $('bvPtVaca').value, data: $('bvPtData').value, obs: $('bvPtObs').value,
+    bezerro: vivo ? {brinco: $('bvPtBrinco').value, sexo: bvValor('bvPtSexo')} : null};
+  if (!body.vaca_id) return erroEm('bvPtErro', 'Escolha a vaca');
+  if (vivo && !body.bezerro.brinco) return erroEm('bvPtErro', 'Informe o brinco do bezerro');
+  if (vivo && !body.bezerro.sexo) return erroEm('bvPtErro', 'Escolha o sexo do bezerro');
+  try { const r = await api('/api/bovinos/partos', {method: 'POST', body}); fechar('dlgBvParto'); toast(r.sem_ia ? 'Parto registrado (sem inseminação ligada)' : 'Parto registrado'); BV.lotes = null; bvAtualizarAvisos();
+    if ($('aba-bv-repro').classList.contains('ativa')) bvRepro(); else if ($('aba-bv-rebanho').classList.contains('ativa')) bvRebanho(); else if ($('aba-home').classList.contains('ativa')) carregarHome();
+  } catch (e) { erroEm('bvPtErro', e.message); }
+}
+
+// ---- banco de sêmen
+async function bvSemen() {
+  const r = await api('/api/bovinos/touros'); BV.touros = r.touros; BV.racas = r.racas;
+  $('bvTouros').innerHTML = r.touros.length ? r.touros.map(t => `
+    <div class="it" onclick="bvAbrirTouro(${t.id})"><div class="ic m">🧪</div>
+      <div class="tx"><b>${esc(t.codigo)}${t.nome ? ' · ' + esc(t.nome) : ''}</b><small>${esc(t.raca_txt)}${t.obs ? ' · ' + esc(t.obs) : ''}</small>
+        <small>${t.doses} dose(s) usada(s)${t.diagnosticadas ? ` · ${t.prenhes} de ${t.diagnosticadas} prenhes (${Math.round(100 * t.prenhes / t.diagnosticadas)}%)` : ''} · ${t.filhos} filho(s)</small></div></div>`).join('')
+    : '<div class="vazio">Nenhum touro no banco de sêmen.</div>';
+}
+function bvAbrirTouro(id) {
+  const t = id ? BV.touros.find(x => x.id === id) : null; BV.touroEdit = t;
+  $('bvTTitulo').textContent = t ? 'Touro ' + t.codigo : 'Novo touro';
+  $('bvTCodigo').value = t ? t.codigo : ''; $('bvTNome').value = t ? t.nome || '' : ''; $('bvTObs').value = t ? t.obs || '' : '';
+  $('bvTApagar').style.display = t && !t.doses && !t.filhos ? '' : 'none';
+  BV.racaT = {...((t && t.raca) || {})}; bvRacaEditor('bvTRacaEd', BV.racaT);
+  $('dlgBvTouro').showModal();
+}
+async function bvSalvarTouro() {
+  try { await api('/api/bovinos/touros', {method: 'POST', body: {id: BV.touroEdit && BV.touroEdit.id, codigo: $('bvTCodigo').value, nome: $('bvTNome').value, obs: $('bvTObs').value, raca: bvRacaFinal(BV.racaT)}});
+    fechar('dlgBvTouro'); toast('Salvo'); bvSemen(); } catch (e) { toast(e.message); }
+}
+async function bvApagarTouro() {
+  if (!confirm('Apagar ' + BV.touroEdit.codigo + '?')) return;
+  try { await api('/api/bovinos/touros/' + BV.touroEdit.id, {method: 'DELETE'}); fechar('dlgBvTouro'); bvSemen(); } catch (e) { toast(e.message); }
+}
+
+// ---- sanidade (só o que você cadastra)
+async function bvSanidade() {
+  const [s] = await Promise.all([api('/api/bovinos/sanidade'), bvCarregar()]);
+  if (!BV.sanTipo) BV.sanTipo = s.tipos[0];
+  $('bvSanTipo').innerHTML = s.tipos.map(t => `<button class="chip ${t === BV.sanTipo ? 'sel' : ''}" onclick="BV.sanTipo='${t}'; bvSel('bvSanTipo',this)">${t}</button>`).join('');
+  if (!$('bvSanData').value) $('bvSanData').value = hoje();
+  const marcadas = new Set(selecionados('bvSanAnimais'));
+  $('bvSanAnimais').innerHTML = BV.ativos.slice().sort((a, b) => ordBrinco(a.brinco, b.brinco)).map(a => `<button class="chip ${marcadas.has(a.id) ? 'sel' : ''}" data-id="${a.id}" onclick="this.classList.toggle('sel')">${esc(a.brinco)}</button>`).join('');
+  const gr = [];
+  for (const x of s.sanidade) { let g = gr.find(y => y.grupo === (x.grupo || 'id' + x.id)); if (!g) gr.push(g = {...x, grupo: x.grupo || 'id' + x.id, brincos: []}); g.brincos.push(x.brinco); }
+  $('bvSanLista').innerHTML = gr.length ? gr.map(g => `<div class="it"><div class="ic">💉</div><div class="tx"><b>${esc(g.tipo)}${g.produto ? ' · ' + esc(g.produto) : ''}${g.dose ? ' ' + esc(g.dose) : ''}</b>
+    <small>${fd(g.data)}${g.proxima ? ' · próxima <b>' + fd(g.proxima) + '</b>' : ''}</small>
+    <small>${g.brincos.length === BV.ativos.length && g.brincos.length > 1 ? 'rebanho todo (' + g.brincos.length + ')' : g.brincos.length + ' animal(is): ' + g.brincos.sort(ordBrinco).map(esc).join(', ')}</small>
+    ${g.grupo.startsWith('id') ? '' : `<div class="acs"><button class="link" onclick="bvApagarAplic('${esc(g.grupo)}')">apagar</button></div>`}</div></div>`).join('') : '<div class="vazio">Nada registrado.</div>';
+}
+function bvSelGrupo(q) {
+  $('bvSanAnimais').querySelectorAll('.chip').forEach(c => { const a = BV.ativos.find(x => x.id === +c.dataset.id);
+    c.classList.toggle('sel', q === 'todos' || (q === 'F' && a.sexo === 'F') || (q === 'jovens' && a.idade_meses != null && a.idade_meses < 12)); });
+}
+async function bvSalvarSanidade() {
+  const animais = selecionados('bvSanAnimais'); if (!animais.length) return toast('Escolha os animais');
+  try { const r = await api('/api/bovinos/sanidade', {method: 'POST', body: {tipo: BV.sanTipo, data: $('bvSanData').value, produto: $('bvSanProduto').value, dose: $('bvSanDose').value, repete_dias: $('bvSanRepete').value, obs: $('bvSanObs').value, animais}});
+    toast(`Registrado em ${r.aplicados} animal(is)`); selNenhum('bvSanAnimais'); $('bvSanObs').value = ''; bvSanidade(); bvAtualizarAvisos(); } catch (e) { toast(e.message); }
+}
+async function bvApagarAplic(g) { if (!confirm('Apagar essa aplicação de todos os animais dela?')) return; await api('/api/bovinos/sanidade/grupo/' + g, {method: 'DELETE'}); toast('Apagado'); bvSanidade(); bvAtualizarAvisos(); }
+
+// ---- avisos dos bovinos (início + sininho)
+function bvAvisosRecebidos(lista, pend) { BV.avisos = lista; BV.pend = pend; mostrarBolinha(); desenharAvisosHome(); }
+async function bvAtualizarAvisos() { try { const j = await api('/api/bovinos/avisos'); bvAvisosRecebidos(j.avisos, j.pendentes); } catch (_) {} }
+async function bvEstadoAviso(i, acao) {
+  const a = BV.avisos[i]; const j = await api('/api/bovinos/avisos/estado', {method: 'POST', body: {chave: a.chave, acao, dias: 7}});
+  bvAvisosRecebidos(j.avisos, j.pendentes); toast(acao === 'feito' ? 'Marcado como feito' : 'Adiado por 7 dias');
+}
+async function bvAcaoAviso(i) {
+  const a = BV.avisos[i];
+  if (a.acao === 'diagnostico') return bvAbrirDiag(a.ref);
+  if (a.acao === 'parto') { const r = await api('/api/bovinos/reproducao'); BV.lotes = r.lotes; return bvAbrirParto(a.ref); }
+  if (a.acao === 'sanidade') {
+    await abaBv('sanidade'); BV.sanTipo = a.ref; await bvSanidade();
+    selNenhum('bvSanAnimais'); for (const id of a.animais || []) { const c = $('bvSanAnimais').querySelector(`[data-id="${id}"]`); if (c) c.classList.add('sel'); }
+    if (a.produto) $('bvSanProduto').value = a.produto;
+  }
+}
+
+function mostrarBolinha() { atualizarBolinha(E.pendOv || 0); }
+function desenharAvisosHome() {
+  const l = BV.avisos || [];
+  $('subBvAvisos').style.display = l.length ? '' : 'none';
+  $('alertasBvHome').innerHTML = l.map((a, i) => `
+    <div class="al ${a.nivel}"><span class="tx">${a.nivel === 'alto' ? '🔴 ' : a.nivel === 'medio' ? '🟠 ' : ''}${esc(a.texto)}</span>
+      <div class="acs">${a.acao ? `<button class="pri" onclick="bvAcaoAviso(${i})">${esc(a.rotulo || 'Abrir')}</button>` : ''}
+        <button onclick="bvEstadoAviso(${i},'adiar')">Adiar 7 dias</button></div></div>`).join('');
+}
+
 // ---------------------------------------------------------------- início
 (async () => {
   E.config = await api('/api/ovelhas/config');
@@ -1017,7 +1544,7 @@ async function salvarConfig() { E.config = await api('/api/ovelhas/config', {met
   await carregarAnimais();
   let lugar = null; try { lugar = JSON.parse(sessionStorage.getItem('f2m_lugar') || 'null'); } catch (_) {}
   if (lugar && lugar.esp === 'ovinos' && TABS_OVINOS.includes(lugar.aba)) { E.ultimaAbaOvinos = lugar.aba; irEspecie('ovinos'); }
-  else if (lugar && lugar.esp === 'bovinos') irEspecie('bovinos');
+  else if (lugar && lugar.esp === 'bovinos') { if (BV_TABS.includes(lugar.aba)) BV.ultima = lugar.aba; irEspecie('bovinos'); }
   else irHome();
   atualizarAvisos();
   registrarSW();
@@ -1025,7 +1552,7 @@ async function salvarConfig() { E.config = await api('/api/ovelhas/config', {met
     if (document.hidden) return; atualizarAvisos();
     if (document.querySelector('dialog[open]')) return;
     const ativa = document.querySelector('.aba.ativa').id;
-    if (ativa === 'aba-home') carregarHome(); else if (ativa === 'aba-painel') carregarPainel(); else if (ativa === 'aba-rebanho') desenharRebanho(); else if (ativa === 'aba-custos') carregarCustos();
+    if (ativa === 'aba-home') carregarHome(); else if (ativa === 'aba-painel') carregarPainel(); else if (ativa === 'aba-rebanho') desenharRebanho(); else if (ativa === 'aba-custos') carregarCustos(); else if (ativa === 'aba-bv-rebanho') bvRebanho(); else if (ativa === 'aba-bv-repro') bvRepro();
   });
 })();
 </script>
