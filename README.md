@@ -115,7 +115,7 @@ Banco **SQLite** próprio em `./dados/bergamota.db` (entra no mesmo backup). Sem
 - `app/bergamota.html` + `app/static/bergamota/` (`app.js`, `conteudo.js` com aulas, comandos e problemas, ícones, manifesto).
 - `app/bergamota_inicial.json`: perfil e protocolo de vacina/vermífugo, carregados só com o banco vazio.
 - Tabela `docs(colecao, id, dados JSON, em)`; para consultar, use as views `perfil`, `treinos`, `pesos` e `saude`.
-- Avisos: `GET /api/bergamota/avisos` (saúde da véspera em diante, 7 dias sem treino, peso com mais de 15 ou 30 dias). Web Push às 7h: saúde no dia, o resto só às sextas, e bolinha no
+- Avisos: `GET /api/bergamota/avisos` (só saúde, da véspera em diante). Web Push às 7h e bolinha no
   ícone, como na C2M, com a mesma chave (`dados/ovelhas-vapid.pem`); inscrições em `push_inscricoes` do `bergamota.db`. `TAFONA_SEM_PUSH=1` desliga.
 - "Perguntar" (Claude) só existe na versão artefato.
 - O dono não mora na fazenda: a tela Hoje gira em torno da visita ("Estou com ele") e o dia a dia vai no "Recado para quem cuida" (WhatsApp).
