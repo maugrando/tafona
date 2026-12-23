@@ -1096,6 +1096,32 @@ def _alertas(con, todos=False):
     return sorted(av, key=lambda x: ordem[x["nivel"]])
 
 
+def _proximas(con):
+    """Tarefas agendadas que ainda não viraram aviso (sanidade com repetição, tirar carneiro, ultrassom)."""
+    hj = dia()
+    out = []
+    grupos = {}
+    for r in con.execute("""SELECT s.tipo, s.produto, MAX(s.proxima) AS proxima, s.animal_id FROM sanidade s JOIN animais a ON a.id=s.animal_id
+                            WHERE a.status='ativo' AND s.proxima IS NOT NULL GROUP BY s.animal_id, s.tipo"""):
+        ultima = con.execute("SELECT MAX(data) FROM sanidade WHERE animal_id=? AND tipo=?", (r["animal_id"], r["tipo"])).fetchone()[0]
+        if ultima >= r["proxima"] or (d(r["proxima"]) - hj).days <= 7:
+            continue
+        g = grupos.setdefault((r["tipo"], r["proxima"]), {"n": 0, "produto": r["produto"]})
+        g["n"] += 1
+    for (tipo, prox), g in grupos.items():
+        out.append({"data": prox, "texto": f"{tipo}{' (' + g['produto'] + ')' if g['produto'] else ''}: {g['n']} animal(is)"})
+    for m in _montas(con):
+        if m["aberta"]:
+            tirar = d(m["inicio"]) + timedelta(days=MONTA_DIAS)
+            if tirar > hj:
+                out.append({"data": tirar.isoformat(), "texto": f"Tirar o carneiro {m['carneiro_brinco']} do lote"})
+        elif m["fim"]:
+            us = d(m["fim"]) + timedelta(days=30)
+            if us > hj and any(not o["diag"] and not o["pariu"] for o in m["ovelhas"]):
+                out.append({"data": us.isoformat(), "texto": f"Ultrassom das ovelhas da monta com {m['carneiro_brinco']}"})
+    return sorted(out, key=lambda x: x["data"])
+
+
 def _pendentes(avisos):
     """Quantos contam para a bolinha vermelha: vermelhos e laranjas."""
     return sum(1 for a in avisos if a["nivel"] in ("alto", "medio"))
@@ -1209,6 +1235,7 @@ def painel():
             "paricoes_ano": dict(pari),
             "proximas_paricoes": proximas[:10],
             "alertas": (av := _alertas(con)),
+            "proximas": _proximas(con),
             "pendentes": _pendentes(av),
             "montas_abertas": [m for m in _montas(con) if m["aberta"]],
         }
