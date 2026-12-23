@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Bergamota</title>
-<meta name="claude:search" content="Aplicativo de adestramento de Border Collie para trabalho com ovelhas e gado. Mostra o treino do dia, um plano por idade em sete fases, aulas passo a passo com clicker, comandos com apito e figura animada, vacinas, peso, ração e diário. Cartões brancos sobre cor de lã, com um cão pastor desenhado. Também: app de cachorro, stockdog, puppy training.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="Aplicativo de adestramento de Border Collie para trabalho com ovelhas e gado. Mostra o treino do dia, um plano por idade em sete fases, aulas passo a passo com clicker, comandos com apito e figura animada, vacinas, peso, ração e diário. Cartões brancos sobre cor de lã, com o rosto do cão no topo. Também: app de cachorro, stockdog, puppy training.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!--PWA--><base href="/bergamota/">
-<link rel="manifest" href="/bergamota/manifest.json"><link rel="icon" href="/bergamota/icone.png?v=2"><link rel="apple-touch-icon" href="/bergamota/icone.png?v=2">
-<meta name="theme-color" content="#ede4d3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bergamota"><meta name="format-detection" content="telephone=no"><!--/PWA-->
+<link rel="manifest" href="/bergamota/manifest.json"><link rel="icon" href="/bergamota/icone.png?v=3"><link rel="apple-touch-icon" href="/bergamota/icone.png?v=3">
+<meta name="theme-color" content="#ede4d3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bergamota"><meta name="format-detection" content="telephone=no"><!--/PWA-->
 <style>
 :root{color-scheme:light;--bg:#fff;--fundo:#f3efe4;--ink:#1d1d1d;--mut:#6b6b6b;--line:#e6e0d0;--soft:#f6f3ea;--campo:#2d241f;--link:#2d241f;--la:#ede4d3;--tag:#ef8a1d;--red:#b3261e}
 *{box-sizing:border-box;min-width:0}
@@ -23,13 +23,11 @@ main{max-width:760px;margin:auto;padding:0 16px}
 </head>
 <body>
 <style>
-#topo{position:sticky;top:0;z-index:5;background:var(--la);color:var(--campo);border-bottom:1px solid #d9ceb6;padding:9px 14px}
-#topo>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:11px}#topo svg{width:46px;height:46px;border-radius:12px;flex:none}#topo p{margin:0;font-size:14px;color:#6b5546}#topo span{flex:1}
+#topo{position:sticky;top:0;z-index:5;background:var(--la);color:var(--campo);border-bottom:1px solid #d9ceb6;padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px}
+#topo>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:11px}#topo img{width:46px;height:46px;border-radius:12px;flex:none}#topo p{margin:0;font-size:14px;color:#6b5546}#topo span{flex:1}
 #topo button{background:var(--campo);color:var(--la);font-weight:800;border-radius:10px;padding:8px 14px}
-#cena{max-width:760px;margin:0 auto}#cena img{display:block;width:100%;height:auto;max-height:330px;object-fit:cover;object-position:50% 85%}
 </style>
-<header id="topo"><div><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#ef8a1d"/><path d="M130 300Q92 350 70 420L96 414 60 512H452L416 414 442 420Q420 350 382 300Z" fill="#4a291a"/><path d="M168 350Q140 400 128 450L150 444 138 512H374L362 444 384 450Q372 400 344 350Z" fill="#fff"/><path d="M168 350Q140 400 128 450L150 444 138 512H200Q186 430 200 372Z" fill="#e4d8cc"/><path d="M196 372Q206 452 256 456 306 452 316 372Z" fill="#cdbfb1"/><path d="M150 190Q104 150 92 84 88 56 108 60 132 66 158 88 196 118 214 146Z" fill="#3a1f13"/><path d="M362 190Q408 150 420 84 424 56 404 60 380 66 354 88 316 118 298 146Z" fill="#3a1f13"/><path d="M160 166Q126 132 116 92 146 104 188 142Z" fill="#8a5a45"/><path d="M352 166Q386 132 396 92 366 104 324 142Z" fill="#8a5a45"/><path d="M108 60Q74 62 62 104 58 126 72 128 92 122 122 100 136 88 132 74 122 62 108 60Z" fill="#54301f"/><path d="M404 60Q438 62 450 104 454 126 440 128 420 122 390 100 376 88 380 74 390 62 404 60Z" fill="#54301f"/><path d="M256 112Q330 112 364 168 388 212 386 262L404 296 380 300 388 334 356 332Q330 366 306 400 288 428 256 428 224 428 206 400 182 366 156 332L124 334 132 300 108 296 126 262Q124 212 148 168 182 112 256 112Z" fill="#54301f"/><path d="M256 112Q330 112 364 168 388 212 386 262L404 296 380 300 388 334 356 332Q330 366 306 400 330 300 318 232 306 150 256 112Z" fill="#472718"/><path d="M246 113Q262 110 272 115 276 170 274 214 280 256 304 290 324 330 312 374 296 428 256 428 216 428 200 374 188 330 208 290 232 256 238 214 238 160 246 113Z" fill="#fff"/><path d="M212 300Q200 340 210 380 222 424 256 428 236 400 232 366 226 330 212 300Z" fill="#e9dfd4"/><path d="M150 240Q176 214 216 236 224 246 220 256 196 270 170 262 154 256 150 240Z" fill="#24120b"/><path d="M362 240Q336 214 296 236 288 246 292 256 316 270 342 262 358 256 362 240Z" fill="#24120b"/><clipPath id="e"><path d="M156 242Q180 226 212 242 214 250 208 254 188 262 172 257 160 253 156 242Z"/><path d="M356 242Q332 226 300 242 298 250 304 254 324 262 340 257 352 253 356 242Z"/></clipPath><g clip-path="url(#e)"><path d="M140 220h232v50H140Z" fill="#24120b"/><circle cx="190" cy="246" r="18.5" fill="#8dbbd8"/><circle cx="322" cy="246" r="18.5" fill="#8dbbd8"/><circle cx="190" cy="245" r="9" fill="#0c0808"/><circle cx="322" cy="245" r="9" fill="#0c0808"/><circle cx="194" cy="239" r="3.500" fill="#fff"/><circle cx="328" cy="239" r="3.500" fill="#fff"/></g><path d="M150 214Q186 206 226 240L220 250Q190 226 152 234Z" fill="#3a1f13"/><path d="M362 214Q326 206 286 240L292 250Q322 226 360 234Z" fill="#3a1f13"/><path d="M256 336Q296 334 294 356 288 384 256 386 224 384 218 356 216 334 256 336Z" fill="#6f3b2d"/><path d="M228 346Q256 338 284 346" stroke="#94594a" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="240" cy="363" rx="7" ry="6" fill="#33160f"/><ellipse cx="272" cy="363" rx="7" ry="6" fill="#33160f"/><path d="M256 386V402M212 404Q236 412 256 402 276 412 300 404" stroke="#54301f" stroke-width="7" fill="none" stroke-linecap="round"/></svg><span><h1 id="tit">Bergamota</h1><p id="sub">Carregando os dados dele…</p></span><button data-a="clicker">Clicker</button></div></header>
-<div id="cena"><img src="/bergamota/cena.webp?v=2" width="1300" height="732" alt="Bergamota adulto no campo, no fim da tarde, cuidando de seis ovelhas Hampshire Down que pastam"></div>
+<header id="topo"><div><img src="/bergamota/icone.png?v=3" width="46" height="46" alt=""><span><h1 id="tit">Bergamota</h1><p id="sub">Carregando os dados dele…</p></span><button data-a="clicker">Clicker</button></div></header>
 <main id="v"></main>
 <style>
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}
@@ -51,11 +49,11 @@ ol,ul{padding-left:22px;margin:8px 0}li{margin:7px 0}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}.bar s{display:block;height:100%;background:var(--link)}
 input,select{width:100%;min-height:46px;border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}label{display:block;margin:12px 0 4px;font-weight:600}
 dialog{border:0;padding:0;margin:auto auto 0;border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
-#d>div{padding:12px 16px 40px}.x{font-weight:600;color:var(--link);padding:0 12px 0 0}
+#d>div{padding:12px 16px calc(40px + env(safe-area-inset-bottom,0px))}.x{font-weight:600;color:var(--link);padding:0 12px 0 0}
 #clk{width:100%;height:150px;border-radius:14px;background:var(--campo);color:#fff;font:700 30px system-ui,sans-serif;margin:14px 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}#clk:active{background:var(--tag);color:#17150a}
 html:has(dialog[open]){overflow:hidden}
 #campo{scroll-margin-top:80px;width:100%;display:block;border-radius:14px;background:#5c9a4f;margin:12px 0}
-#msg{position:fixed;left:16px;right:16px;bottom:92px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}#msg[hidden]{display:none}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:500px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;z-index:9}#msg[hidden]{display:none}
 .m{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:10px;margin:10px 0;background:var(--soft)}.m.eu{background:var(--campo);color:#fff;margin-left:15%}
 </style>
 <nav><div id="n"></div></nav>

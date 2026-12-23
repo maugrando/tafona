@@ -151,7 +151,6 @@ function desenha() {
   $('#tit').textContent = nome();
   const d = dias(), pr = conectado && !db;
   $('#sub').textContent = pr ? 'Sem conexão com os dados: nada será salvo.' : d == null ? (pronto.has('dog') ? 'Preencha a data de nascimento em Dados dele' : 'Carregando os dados dele…') : idadeTxt();
-  $('#cena').hidden = aba !== 'hoje';
   const ab = [...document.querySelectorAll('#v details[open]')].map(x => x.querySelector('summary').textContent), era = $('#v').dataset.t, eh = aba + (sub || '');
   if (!COLS.every(c => pronto.has(c)) && !pr) $('#v').innerHTML = '<p style="padding:30px 0">Carregando…</p>';
   else {
