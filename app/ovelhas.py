@@ -1024,14 +1024,9 @@ def _alertas(con, todos=False):
         av.append(a)
     # --- Famacha 4 ou 5 na última avaliação, sem vermífugo depois dela
     # sanidade: só o que o Mau cadastra com data de repetição (orientação do veterinário). Nada de protocolo automático.
-    # --- monta: tirar o carneiro, vacina pré-parto, parição
+    # --- monta: diagnóstico e parição
     for m in _montas(con):
-        if m["aberta"]:
-            dias_lote = (hj - d(m["inicio"])).days
-            if dias_lote >= MONTA_DIAS:
-                _aviso(av, f"tirar-carneiro:{m['id']}", "alto" if dias_lote >= MONTA_DIAS + 15 else "medio", "monta",
-                       f"Tirar o carneiro {m['carneiro_brinco']} do lote: está há {dias_lote} dias com as ovelhas", None,
-                       "tirar_carneiro", "Tirar carneiro", m["id"])
+        # o carneiro fica com as ovelhas até o desmame dos primeiros cordeiros: sem aviso de "tirar carneiro"
         de, ate = d(m["paricao_de"]), d(m["paricao_ate"])
         # diagnóstico de gestação: ultrassom 30 a 60 dias depois da IA ou da saída do carneiro
         if m["fim"]:
@@ -1094,6 +1089,28 @@ def _alertas(con, todos=False):
         av = [a for a in av if vale(a)]
     ordem = {"alto": 0, "medio": 1, "baixo": 2}
     return sorted(av, key=lambda x: ordem[x["nivel"]])
+
+
+def _proximas(con):
+    """Tarefas agendadas que ainda não viraram aviso (sanidade com repetição, ultrassom)."""
+    hj = dia()
+    out = []
+    grupos = {}
+    for r in con.execute("""SELECT s.tipo, s.produto, MAX(s.proxima) AS proxima, s.animal_id FROM sanidade s JOIN animais a ON a.id=s.animal_id
+                            WHERE a.status='ativo' AND s.proxima IS NOT NULL GROUP BY s.animal_id, s.tipo"""):
+        ultima = con.execute("SELECT MAX(data) FROM sanidade WHERE animal_id=? AND tipo=?", (r["animal_id"], r["tipo"])).fetchone()[0]
+        if ultima >= r["proxima"] or (d(r["proxima"]) - hj).days <= 7:
+            continue
+        g = grupos.setdefault((r["tipo"], r["proxima"]), {"n": 0, "produto": r["produto"]})
+        g["n"] += 1
+    for (tipo, prox), g in grupos.items():
+        out.append({"data": prox, "texto": f"{tipo}{' (' + g['produto'] + ')' if g['produto'] else ''}: {g['n']} animal(is)"})
+    for m in _montas(con):
+        if m["fim"]:
+            us = d(m["fim"]) + timedelta(days=30)
+            if us > hj and any(not o["diag"] and not o["pariu"] for o in m["ovelhas"]):
+                out.append({"data": us.isoformat(), "texto": f"Ultrassom das ovelhas da monta com {m['carneiro_brinco']}"})
+    return sorted(out, key=lambda x: x["data"])
 
 
 def _pendentes(avisos):
@@ -1209,6 +1226,7 @@ def painel():
             "paricoes_ano": dict(pari),
             "proximas_paricoes": proximas[:10],
             "alertas": (av := _alertas(con)),
+            "proximas": _proximas(con),
             "pendentes": _pendentes(av),
             "montas_abertas": [m for m in _montas(con) if m["aberta"]],
         }

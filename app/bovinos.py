@@ -809,14 +809,43 @@ def painel():
             cont[a["categoria"]] = cont.get(a["categoria"], 0) + 1
         prenhes = sum(1 for a in ativos if a.get("repro") == "prenhe")
         aguard = sum(1 for a in ativos if a.get("repro") == "aguardando")
+        # próximos partos: prenhes confirmadas e inseminadas ainda sem diagnóstico (a confirmar)
         partos = {}
         for a in ativos:
-            if a.get("repro") == "prenhe" and a.get("parto_previsto"):
-                partos[a["parto_previsto"]] = partos.get(a["parto_previsto"], 0) + 1
+            if a.get("repro") in ("prenhe", "aguardando") and a.get("parto_previsto"):
+                p = partos.setdefault(a["parto_previsto"], {"data": a["parto_previsto"], "n": 0, "confirmadas": 0})
+                p["n"] += 1
+                p["confirmadas"] += a["repro"] == "prenhe"
         av = _alertas(con)
         return {"contagem": cont, "prenhes": prenhes, "aguardando": aguard,
-                "partos": [{"data": k, "n": v} for k, v in sorted(partos.items())],
+                "partos": [partos[k] for k in sorted(partos)],
+                "proximas": _proximas(con),
                 "avisos": av, "pendentes": sum(1 for a in av if a["nivel"] in ("alto", "medio"))}
+
+
+def _proximas(con):
+    """Tarefas agendadas que ainda não viraram aviso: diagnóstico (toque) e repetições de sanidade."""
+    hj = dia()
+    out = []
+    dd = dias_diag(con)
+    lotes = {}
+    for x in _ias(con):
+        if x["diag"] is None and not x["parto"]:
+            lotes[x["data"]] = lotes.get(x["data"], 0) + 1
+    for data, n in lotes.items():
+        quando = d(data) + timedelta(days=dd)
+        if (quando - hj).days > AVISO_DIAG_ANTES:
+            out.append({"data": quando.isoformat(), "texto": f"Diagnóstico de prenhez (toque): {n} vaca(s) inseminada(s) em {fmt_data(data)}"})
+    grupos = {}
+    for r in con.execute("""SELECT s.tipo, s.produto, s.proxima FROM sanidade s JOIN animais a ON a.id=s.animal_id
+                            WHERE a.situacao='ativo' AND s.proxima IS NOT NULL
+                              AND s.data = (SELECT MAX(data) FROM sanidade WHERE animal_id=s.animal_id AND tipo=s.tipo)"""):
+        if (d(r["proxima"]) - hj).days > 7:
+            g = grupos.setdefault((r["tipo"], r["proxima"]), {"n": 0, "produto": r["produto"]})
+            g["n"] += 1
+    for (tipo, prox), g in grupos.items():
+        out.append({"data": prox, "texto": f"{tipo}{' (' + g['produto'] + ')' if g['produto'] else ''}: {g['n']} animal(is)"})
+    return sorted(out, key=lambda x: x["data"])
 
 
 # ---------------------------------------------------------------- importação da planilha (uma vez, banco vazio)

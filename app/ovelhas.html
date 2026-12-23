@@ -202,7 +202,9 @@
     <div class="card">
       <h2 id="tituloAvisosHome">Avisos e tarefas</h2>
       <h3 class="sub" id="subBvAvisos">🐄 Bovinos</h3><div id="alertasBvHome"></div>
-      <h3 class="sub">🐑 Ovinos</h3><div id="alertasHome"></div>
+      <h3 class="sub" id="subOvAvisos">🐑 Ovinos</h3><div id="alertasHome"></div>
+      <div id="vazioAvisosHome"></div>
+      <h3 class="sub" id="subProximas">Próximas tarefas</h3><div id="proximasHome"></div>
     </div>
     <div class="card">
       <h2>Próximos partos</h2>
@@ -418,8 +420,8 @@
       <p>Cada animal tem o grau de sangue Hampshire Down: PO (100%), F5/PC (97%), F4 (94%), F3 (87,5%), F2 (75%), F1 (50%) ou "não sei". O carneiro PO é 100%. Nas ovelhas compradas, escolha o grau que o vendedor informou. O cordeiro já nasce com o grau calculado: a média do pai e da mãe. Na aba <b>Rebanho</b>, o quadro <b>Refinamento do sangue</b> mostra a média das fêmeas e a ordem de descarte, da menor para a maior.</p>
       <h3>Diagnóstico de gestação</h3>
       <p>Entre 30 e 90 dias depois de tirar o carneiro do lote, o app pede o <b>diagnóstico</b> (ultrassom) em <b>Reprodução → Montas</b>: marque prenhe ou vazia. A vazia sai da previsão de parto e gera o aviso para repassar no carneiro ou descartar.</p>      <h3>Avisos e tarefas (🔔)</h3>
-      <p>O sino no topo mostra quantas tarefas vermelhas e laranjas há. Cada aviso tem um botão que já leva para a ação (aplicar vacina, tirar o carneiro, registrar desmame, pesar). Quando você registra, o aviso some sozinho. Os de manejo que o app não tem como conferir (separar o borrego macho, borregas do carneiro) somem com <b>✓ Feito</b>. <b>Adiar 7 dias</b> esconde por uma semana.</p>
-      <p>O app avisa: tirar o carneiro após 45 dias no lote; diagnóstico de gestação; parição chegando; desmame (60 a 90 dias); separar o borrego macho aos 4 meses; filhas do carneiro em idade de cruzar; pesagem atrasada. Vacina, vermífugo e Famacha: só o que você cadastrar com data de repetição, 7 dias antes de vencer.</p>
+      <p>O sino no topo mostra quantas tarefas vermelhas e laranjas há. Cada aviso tem um botão que já leva para a ação (aplicar vacina, registrar desmame, pesar). Quando você registra, o aviso some sozinho. Os de manejo que o app não tem como conferir (separar o borrego macho, borregas do carneiro) somem com <b>✓ Feito</b>. <b>Adiar 7 dias</b> esconde por uma semana.</p>
+      <p>O carneiro fica com as ovelhas até o desmame dos primeiros cordeiros, então não há aviso para tirar ele. O app avisa: diagnóstico de gestação; parição chegando; desmame (60 a 90 dias); separar o borrego macho aos 4 meses; filhas do carneiro em idade de cruzar; pesagem atrasada. Vacina, vermífugo e Famacha: só o que você cadastrar com data de repetição, 7 dias antes de vencer.</p>
       <p>Para receber no celular com bolinha no ícone: aba <b>Mais → Notificações no celular → Ativar</b>. Chega um aviso por dia, às 7h, só se houver tarefa vermelha ou laranja.</p>
       <h3>Brincos</h3>
       <p>Use o número que vem impresso no brinco comprado (ex.: 001, 002…). O app sugere sempre o próximo número depois do último cadastrado, mantendo o mesmo formato. Pode usar qualquer padrão, desde que não repita.</p>
@@ -728,10 +730,11 @@ async function carregarHome() {
   }
   const c = p.contagem;
   $('homeOvinos').textContent = `${c.total} no rebanho · ${c.ovelhas} ovelhas · ${c.carneiros} carneiro${c.carneiros === 1 ? '' : 's'}${c.cordeiros ? ' · ' + c.cordeiros + ' cordeiros' : ''}`;
-  desenharAvisos(p.alertas); atualizarBolinha(p.pendentes);
+  E.proximasOv = p.proximas || []; BV.proximas = b ? b.proximas || [] : [];
+  desenharAvisos(p.alertas); atualizarBolinha(p.pendentes); desenharProximas();
   const grupos = {};
   for (const x of p.proximas_paricoes) { const k = x.de + x.ate + x.carneiro; (grupos[k] ||= {...x, n: 0}).n++; }
-  const bvP = (BV.partosHome || []).map(x => `<div class="al baixo">Bovinos: <b>${x.n} vaca${x.n > 1 ? 's' : ''}</b> com parto previsto em <b>${fd(x.data)}</b></div>`);
+  const bvP = (BV.partosHome || []).map(x => `<div class="al baixo">Bovinos: <b>${x.n} vaca${x.n > 1 ? 's' : ''}</b> com parto previsto em <b>${fd(x.data)}</b>${x.confirmadas < x.n ? `<br><small style="color:var(--cinza)">${x.confirmadas ? x.confirmadas + ' confirmada(s), ' + (x.n - x.confirmadas) : 'todas'} a confirmar no toque</small>` : ''}</div>`);
   const ovP = Object.values(grupos).map(x => `<div class="al baixo">Ovinos: <b>${x.n} ovelha${x.n > 1 ? 's' : ''}</b> entre <b>${fd(x.de)}</b> e <b>${fd(x.ate)}</b></div>`);
   $('partosHome').innerHTML = bvP.concat(ovP).join('') || '<div class="vazio">Nenhum parto previsto.</div>';
 }
@@ -809,7 +812,15 @@ function desenharAvisos(lista) {
         ${a.manual ? `<button onclick="estadoAviso(${i},'feito')">✓ Feito</button>` : ''}
         <button onclick="estadoAviso(${i},'adiar')">Adiar 7 dias</button>
       </div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>';
-  $('alertas').innerHTML = html; $('alertasHome').innerHTML = html;
+  $('alertas').innerHTML = html;
+  $('alertasHome').innerHTML = lista.length ? html : '';
+  if (typeof desenharAvisosHome === 'function') desenharAvisosHome();
+}
+function desenharProximas() {
+  const l = (E.proximasOv || []).map(x => ({...x, esp: '🐑'})).concat((BV.proximas || []).map(x => ({...x, esp: '🐄'})))
+    .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
+  $('subProximas').style.display = l.length ? '' : 'none';
+  $('proximasHome').innerHTML = l.map(x => `<div class="al baixo"><b>${fd(x.data)}</b> · ${x.esp} ${esc(x.texto)}</div>`).join('');
 }
 function atualizarBolinha(n) {
   E.pendOv = n; n = n + (BV.pend || 0);
@@ -1351,10 +1362,10 @@ async function bvRepro() {
   const [r] = await Promise.all([api('/api/bovinos/reproducao'), bvCarregar()]);
   BV.lotes = r.lotes; BV.touros = r.touros; $('bvDiasDiag').value = r.dias_diag;
   const partos = {};
-  for (const l of r.lotes) for (const i of l.ias) if (i.diag === 'prenhe' && !i.parto) (partos[i.parto_previsto] ||= []).push(i.vaca);
+  for (const l of r.lotes) for (const i of l.ias) if ((i.diag === 'prenhe' || !i.diag) && !i.parto) (partos[i.parto_previsto] ||= []).push((i.diag ? '' : '⏳') + i.vaca);
   $('bvPartos').innerHTML = Object.keys(partos).length ? Object.entries(partos).sort().map(([dt, vs]) =>
-    `<div class="al baixo"><b>${fd(dt)}</b> · ${vs.length} vaca(s): ${vs.sort(ordBrinco).map(esc).join(', ')}</div>`).join('')
-    : '<div class="vazio">Nenhuma vaca com prenhez confirmada esperando parto.</div>';
+    `<div class="al baixo"><b>${fd(dt)}</b> · ${vs.length} vaca(s): ${vs.sort((a, b) => ordBrinco(a.replace('⏳', ''), b.replace('⏳', ''))).map(esc).join(', ')}${vs.some(v => v.startsWith('⏳')) ? '<br><small style="color:var(--cinza)">⏳ = a confirmar no toque</small>' : ''}</div>`).join('')
+    : '<div class="vazio">Nenhum parto previsto.</div>';
   $('bvLotes').innerHTML = r.lotes.length ? r.lotes.map((l, n) => {
     const c = {prenhe: 0, vazia: 0, aguardando: 0, pariu: 0};
     for (const i of l.ias) c[i.parto ? 'pariu' : i.diag || 'aguardando']++;
@@ -1536,7 +1547,10 @@ async function bvAcaoAviso(i) {
 function mostrarBolinha() { atualizarBolinha(E.pendOv || 0); }
 function desenharAvisosHome() {
   const l = BV.avisos || [];
+  const ov = E.avisos || [];
   $('subBvAvisos').style.display = l.length ? '' : 'none';
+  $('subOvAvisos').style.display = ov.length ? '' : 'none';
+  $('vazioAvisosHome').innerHTML = l.length || ov.length ? '' : '<div class="vazio">Nada pendente.</div>';
   $('alertasBvHome').innerHTML = l.map((a, i) => `
     <div class="al ${a.nivel}"><span class="tx">${a.nivel === 'alto' ? '🔴 ' : a.nivel === 'medio' ? '🟠 ' : ''}${esc(a.texto)}</span>
       <div class="acs">${a.acao ? `<button class="pri" onclick="bvAcaoAviso(${i})">${esc(a.rotulo || 'Abrir')}</button>` : ''}
