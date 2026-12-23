@@ -1,14 +1,15 @@
 {
   "name": "Fazenda Duas Marias",
   "short_name": "F2M",
-  "start_url": "/ovelhas",
-  "scope": "/ovelhas",
+  "id": "/f2m",
+  "start_url": "/f2m",
+  "scope": "/f2m",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f3efe4",
   "theme_color": "#ede4d3",
   "icons": [
-    {"src": "/ovelhas/ovelha.png?v=9", "sizes": "180x180", "type": "image/png", "purpose": "any"},
-    {"src": "/ovelhas/ovelha-512.png?v=9", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "/f2m/icone.png?v=10", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "/f2m/icone-512.png?v=10", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }

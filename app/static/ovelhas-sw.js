@@ -8,8 +8,8 @@ self.addEventListener('push', e => {
   const n = d.pendentes || 0;
   const tarefas = [
     self.registration.showNotification(d.titulo || 'F2M', {
-      body: d.corpo || '', icon: '/ovelhas/ovelha-512.png?v=9', badge: '/ovelhas/ovelha.png?v=9',
-      tag: 'ovelhas-diario', renotify: true, data: {url: d.url || '/ovelhas'}
+      body: d.corpo || '', icon: '/f2m/icone-512.png?v=10', badge: '/f2m/icone.png?v=10',
+      tag: 'ovelhas-diario', renotify: true, data: {url: d.url || '/f2m'}
     })
   ];
   if ('setAppBadge' in self.navigator) tarefas.push(n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge());
@@ -18,9 +18,9 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || '/ovelhas';
+  const url = (e.notification.data && e.notification.data.url) || '/f2m';
   e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(cs => {
-    for (const c of cs) if (c.url.includes('/ovelhas') && 'focus' in c) return c.focus();
+    for (const c of cs) if (c.url.includes('/f2m') && 'focus' in c) return c.focus();
     return self.clients.openWindow(url);
   }));
 });
