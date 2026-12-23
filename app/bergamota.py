@@ -30,7 +30,7 @@ COLECOES = {"dog", "logs", "weights", "health", "days"}
 ID_OK = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 ARQUIVOS = {
     "app.js": "text/javascript", "conteudo.js": "text/javascript",
-    "icone.png": "image/png", "icone-512.png": "image/png",
+    "cena.webp": "image/webp", "icone.png": "image/png", "icone-512.png": "image/png",
     "manifest.json": "application/manifest+json",
 }
 
@@ -115,7 +115,7 @@ def _data(s):
 
 
 def _avisos():
-    """O que está pendente agora: vacina/vermífugo (da véspera em diante), treino do dia e peso."""
+    """O que está pendente agora: vacina/vermífugo (da véspera em diante), semana sem treino e peso."""
     hoje = datetime.now(ovelhas.FUSO).date()
     saida = []
     with closing(db()) as con:
@@ -126,14 +126,14 @@ def _avisos():
             n = (hoje - d).days
             quando = "é amanhã" if n < 0 else "é hoje" if n == 0 else "era ontem" if n == 1 else f"atrasado há {n} dias"
             saida.append({"tipo": "saude", "texto": f"{r['titulo']}: {quando}"})
-        feitos = con.execute("SELECT COUNT(DISTINCT aula) FROM treinos WHERE data = ?", (hoje.isoformat(),)).fetchone()[0]
-        if feitos < 3:
-            falta = 3 - feitos
-            saida.append({"tipo": "treino", "texto": f"{falta} treino{'s' if falta > 1 else ''} curto{'s' if falta > 1 else ''} para hoje"})
+        # o Mau não mora na fazenda: treino só vira lembrete depois de uma semana parado
+        ultimo = _data(con.execute("SELECT MAX(data) FROM treinos").fetchone()[0])
+        if ultimo and (hoje - ultimo).days >= 7:
+            saida.append({"tipo": "treino", "texto": f"Faz {(hoje - ultimo).days} dias sem treinar"})
         peso = _data(con.execute("SELECT MAX(data) FROM pesos").fetchone()[0])
         perfil = con.execute("SELECT dados FROM perfil").fetchone()
         nasc = _data(json.loads(perfil["dados"]).get("nasc")) if perfil else None
-        prazo = 7 if not nasc or (hoje - nasc).days < 180 else 30
+        prazo = 15 if not nasc or (hoje - nasc).days < 180 else 30
         if not peso or (hoje - peso).days >= prazo:
             saida.append({"tipo": "peso", "texto": "Pesar, para acertar a ração"})
     return saida
@@ -216,7 +216,8 @@ def _aviso_do_dia():
     if ultimo and ultimo[0] == dia:
         return
     lista = _avisos()
-    if lista:
+    # saúde avisa no dia; treino e peso, sozinhos, só na sexta, para não virar cobrança diária
+    if any(a["tipo"] == "saude" for a in lista) or (lista and agora.weekday() == 4):
         _enviar_push(lista)
     with closing(db()) as con, con:
         con.execute("INSERT OR REPLACE INTO config (chave, valor) VALUES ('push_ultimo_dia', ?)", (dia,))
