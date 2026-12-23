@@ -817,8 +817,10 @@ function desenharAvisos(lista) {
   if (typeof desenharAvisosHome === 'function') desenharAvisosHome();
 }
 function desenharProximas() {
+  const lim = new Date(); lim.setDate(lim.getDate() + 30);   // só os próximos 30 dias, a pedido do Mau
+  const ate = lim.getFullYear() + '-' + String(lim.getMonth() + 1).padStart(2, '0') + '-' + String(lim.getDate()).padStart(2, '0');
   const l = (E.proximasOv || []).map(x => ({...x, esp: '🐑'})).concat((BV.proximas || []).map(x => ({...x, esp: '🐄'})))
-    .sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
+    .filter(x => x.data <= ate).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 5);
   $('subProximas').style.display = l.length ? '' : 'none';
   $('proximasHome').innerHTML = l.map(x => `<div class="al baixo"><b>${fd(x.data)}</b> · ${x.esp} ${esc(x.texto)}</div>`).join('');
 }
