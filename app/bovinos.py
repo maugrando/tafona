@@ -28,7 +28,8 @@ router = APIRouter()
 GESTACAO_DIAS = 283          # parto previsto = IA + 283 (parâmetro da planilha)
 IDADE_MATRIZ_MESES = 24      # fêmea conta como matriz a partir daqui
 ALERTA_PARTO_DIAS = 30       # parto chegando
-DIAG_DIAS = 30               # a partir daqui o diagnóstico de prenhez pode ser feito
+DIAG_DIAS = 104              # prazo padrão do diagnóstico depois da inseminação (03/10 → 15/01); ajustável no app
+AVISO_DIAG_ANTES = 7         # o aviso aparece só 7 dias antes da data do diagnóstico
 SITUACOES = ["ativo", "vendido", "descartado", "morto", "transferido"]
 TIPOS_MOV = ["Venda", "Descarte", "Morte", "Transferência", "Compra", "Entrada"]
 SAIDA_POR_TIPO = {"Venda": "vendido", "Descarte": "descartado", "Morte": "morto", "Transferência": "transferido"}
@@ -539,11 +540,34 @@ def _ias(con):
 def reproducao():
     with closing(db()) as con:
         ias = _ias(con)
+        dd = dias_diag(con)
         grupos = {}
         for x in ias:   # um cartão por lote de inseminação: mesma data
-            g = grupos.setdefault(x["data"], {"data": x["data"], "parto_previsto": x["parto_previsto"], "ias": []})
+            g = grupos.setdefault(x["data"], {"data": x["data"], "parto_previsto": x["parto_previsto"],
+                                              "diag_previsto": (d(x["data"]) + timedelta(days=dd)).isoformat(), "ias": []})
             g["ias"].append(x)
-        return {"lotes": list(grupos.values()), "gestacao": GESTACAO_DIAS, "touros": _lista_touros(con)}
+        return {"lotes": list(grupos.values()), "gestacao": GESTACAO_DIAS, "dias_diag": dd, "touros": _lista_touros(con)}
+
+
+def dias_diag(con):
+    r = con.execute("SELECT valor FROM config WHERE chave='dias_diag'").fetchone()
+    try:
+        return int(r["valor"]) if r else DIAG_DIAS
+    except (TypeError, ValueError):
+        return DIAG_DIAS
+
+
+@router.post("/api/bovinos/dias-diag")
+def set_dias_diag(b: dict):
+    try:
+        n = int(b.get("dias"))
+    except (TypeError, ValueError):
+        raise HTTPException(400, "Informe os dias")
+    if not 20 <= n <= 200:
+        raise HTTPException(400, "Entre 20 e 200 dias")
+    with closing(db()) as con, con:
+        con.execute("INSERT INTO config (chave, valor) VALUES ('dias_diag', ?) ON CONFLICT(chave) DO UPDATE SET valor=excluded.valor", (str(n),))
+    return {"ok": True, "dias_diag": n}
 
 
 @router.post("/api/bovinos/ias")
@@ -686,15 +710,18 @@ def _alertas(con, todos=False):
     ativos = {r["id"] for r in con.execute("SELECT id FROM animais WHERE situacao='ativo'")}
     ias = [x for x in ias if x["vaca_id"] in ativos]
     # --- diagnóstico de prenhez: um aviso por lote (data da inseminação)
+    # só aparece a partir de 7 dias antes da data do diagnóstico (inseminação + prazo)
+    dd = dias_diag(con)
     por_data = {}
     for x in ias:
-        if x["diag"] is None and (hj - d(x["data"])).days >= DIAG_DIAS:
+        if x["diag"] is None and (d(x["data"]) + timedelta(days=dd) - hj).days <= AVISO_DIAG_ANTES:
             por_data.setdefault(x["data"], []).append(x)
     for data, lst in sorted(por_data.items()):
-        dias = (hj - d(data)).days
-        _aviso(av, f"diag:{data}", "alto" if dias > 90 else "medio",
-               f"Diagnóstico de prenhez: {len(lst)} vaca(s) inseminada(s) em {fmt_data(data)}, há {dias} dias, sem resultado",
-               "diagnostico", "Lançar diagnóstico", data)
+        quando = d(data) + timedelta(days=dd)
+        falta = (quando - hj).days
+        txt = (f"Diagnóstico de prenhez {'hoje' if falta == 0 else ('em ' if falta > 0 else 'desde ') + fmt_data(quando.isoformat())}: "
+               f"{len(lst)} vaca(s) inseminada(s) em {fmt_data(data)}")
+        _aviso(av, f"diag:{data}", "medio" if falta <= 0 else "baixo", txt, "diagnostico", "Lançar diagnóstico", data)
     # --- parto chegando (prenhes sem parto), por data prevista
     por_parto = {}
     for x in ias:
