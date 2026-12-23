@@ -30,7 +30,7 @@ COLECOES = {"dog", "logs", "weights", "health", "days"}
 ID_OK = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
 ARQUIVOS = {
     "app.js": "text/javascript", "conteudo.js": "text/javascript",
-    "cena.webp": "image/webp", "icone.png": "image/png", "icone-512.png": "image/png",
+    "icone.png": "image/png", "icone-512.png": "image/png",
     "manifest.json": "application/manifest+json",
 }
 
