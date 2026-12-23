@@ -54,7 +54,7 @@ function treinosHoje() {
   const pool = AULAS.filter(a => a.f <= f && liberada(a) && !ja.includes(a));
   const novos = pool.filter(a => !sabe(a.id)).sort((a, b) => (ultimo(a.id)?.ts || 0) - (ultimo(b.id)?.ts || 0) || a.f - b.f);
   const rev = pool.filter(a => sabe(a.id)).sort((a, b) => ultimo(a.id).ts - ultimo(b.id).ts);
-  const falta = Math.max(0, 3 - ja.length), out = novos.slice(0, rev.length && falta > 1 ? falta - 1 : falta);
+  const falta = Math.max(0, 3 + ((S.days[h] || {}).extra || 0) - ja.length), out = novos.slice(0, rev.length && falta > 1 ? falta - 1 : falta);
   return { ja, fazer: [...out, ...rev.slice(0, falta - out.length)] };
 }
 const pesos = () => [...S.weights].sort((a, b) => a.data < b.data ? -1 : 1);
@@ -63,9 +63,30 @@ function racao() {
   const p = pesos().at(-1), d = dias(); if (!p || d == null) return null;
   const kcal = S.dog.kcal || 3800, fator = d < 120 ? 3 : d < 365 ? 2 : 1.8;
   const g = Math.round(70 * Math.pow(p.kg, .75) * fator / (kcal / 1000) / 5) * 5;
-  return { g, n: refeicoes(), cada: Math.round(g / refeicoes()), kg: p.kg, velho: dif(p.data, hoje()) > (d < 180 ? 8 : 35) };
+  return { g, n: refeicoes(), cada: Math.round(g / refeicoes()), kg: p.kg, velho: pesoVelho() };
 }
-const rotina = () => { const d = dias() || 0, r = [['ref', 'Refeições', refeicoes()], ['agua', 'Água limpa trocada', d < 180 ? 2 : 1], ['toque', 'Passar a mão no corpo todo (carrapato, pata, orelha)', 1], ['calma', 'Soneca na casinha depois de brincar', 1]]; if (d < 112) r.splice(2, 0, ['xixi', 'Saídas para o xixi', 6]); if (d < 112) r.push(['novo', 'Conhecer uma coisa nova', 1]); return r; };
+// o Mau não mora na fazenda: o app gira em torno dos dias em que ele está com o cão
+const diaDoc = () => S.days[hoje()] || {};
+const comEle = () => !!diaDoc().visita || S.logs.some(l => l.data === hoje());
+const ultimoTreino = () => S.logs.reduce((m, l) => l.data > m ? l.data : m, '');
+const ha = s => { const n = dif(s, hoje()); return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : 'há ' + n + ' dias'; };
+const pesoVelho = () => { const p = pesos().at(-1); return !p || dif(p.data, hoje()) >= ((dias() || 0) < 180 ? 15 : 30); };
+const visita = () => { const r = [['corpo', 'Revisar o corpo todo: carrapato, orelha, pata e unha'], ['lugar', 'Conferir a casinha, a água e a ração'], ['conversa', 'Perguntar a quem cuida como ele passou']]; if ((dias() || 0) < 180) r.push(['novo', 'Conhecer uma coisa nova, de longe e com comida']); return r; };
+function recado() {
+  const r = racao(), d = dias() || 0, v = pend().find(h => h.data >= hoje()), L = [];
+  L.push(`*Cuidados com o ${nome()}* (${idadeTxt()})`, '');
+  L.push(r ? `*Ração:* ${r.g} g por dia, em ${r.n} vezes de ${r.cada} g.${d < 60 ? ' Amolecida com água morna.' : ''} Só ração de filhote, nada de leite nem resto de comida.` : `*Ração:* ${refeicoes()} vezes por dia, só ração de filhote. A quantidade eu te passo.`);
+  L.push(`*Água:* limpa, trocada ${d < 180 ? '2 vezes' : '1 vez'} por dia, na sombra.`);
+  if (d < 180) L.push('*Xixi:* levar sempre no mesmo lugar ao acordar, depois de comer e depois de brincar.');
+  L.push('*Onde fica:* fechado no canil ou na casinha quando não tiver ninguém olhando. Nunca solto com ovelha, gado, galinha, carro ou trator.');
+  if (d < 300) L.push('*Não deixar correr atrás de bicho*, nem de brincadeira. Isso estraga o cachorro para o serviço.');
+  L.push('*Nunca dar:* vermífugo ou ivermectina de ovelha ou gado (pode matar), víscera crua, osso cozido.');
+  if (S.health.some(h => h.tipo === 'vacina' && !h.feito)) L.push('*Vacinas ainda não completas:* não deixar perto de cachorro de fora.');
+  L.push(`*Palavras que usamos:* ${['here', 'down', 'stay', 'leave', 'off'].map(k => `${pal(k)} (${{ here: 'vem', down: 'para e baixa', stay: 'não sai', leave: 'solta', off: 'acabou' }[k]})`).join(', ')}. Dizer uma vez só, sem gritar nem bater.`);
+  if (v) L.push(`*Próximo:* ${v.titulo}, dia ${br(v.data)}.`);
+  L.push('', `*Me liga na hora se:* não comer, ficar molinho, vomitar, tiver diarreia ou se machucar.${S.dog.fone ? ` Veterinário${S.dog.vet ? ' ' + S.dog.vet : ''}: ${S.dog.fone}.` : ''}`);
+  return L.join('\n');
+}
 const pend = () => S.health.filter(h => !h.feito && okDate(h.data)).sort((a, b) => a.data < b.data ? -1 : 1);
 const quando = s => { const n = dif(hoje(), s); return n < -1 ? 'atrasado há ' + -n + ' dias' : n === -1 ? 'era ontem' : n === 0 ? 'é hoje' : n === 1 ? 'é amanhã' : 'em ' + n + ' dias'; };
 const seq = () => { const s = new Set(S.logs.map(l => l.data)); let d = D(hoje()), n = 0; if (!s.has(iso(d))) d.setDate(d.getDate() - 1); while (s.has(iso(d))) { n++; d.setDate(d.getDate() - 1); } return n; };
@@ -82,12 +103,16 @@ const linhaAula = (a, feito) => `<button class="row" data-a="aula" data-i="${a.i
 const linhaSaude = h => { const n = dif(hoje(), h.data); return `<div class="row"><span><b>${esc(h.titulo)}</b><span class="sm ${!h.feito && n <= 0 ? 'al' : 'mut'}">${h.feito ? 'Feito em ' + br(h.feito) : br(h.data) + ' · ' + quando(h.data)}</span></span>${h.feito ? '' : `<button class="se" data-a="edSaude" data-i="${esc(h.id)}">Mudar</button>`}<button class="ck ${h.feito ? 'on' : ''}" data-a="okSaude" data-i="${esc(h.id)}" aria-label="${h.feito ? 'Desmarcar' : 'Marcar como feito'}">✓</button></div>`; };
 const T = {
   hoje() {
-    const t = treinosHoje(), dia = (S.days[hoje()] || {}).feito || {}, r = racao(), p = pend()[0], n = seq();
-    return `${!S.dog.nome && pronto.has('dog') ? `<div class="cx"><h3>Como ele se chama?</h3><p>Nome curto, de uma ou duas sílabas, chega melhor no campo.</p><button class="go" data-a="edDog">Colocar o nome</button></div>` : ''}
-    ${p && dif(hoje(), p.data) <= 7 ? `<div class="cx"><h3>${esc(p.titulo)}</h3><p class="${dif(hoje(), p.data) <= 0 ? 'al' : ''}">${br(p.data)}, ${quando(p.data)}</p><button class="se" data-a="tab" data-i="saude">Abrir saúde</button></div>` : ''}
-    <h2>Treino de hoje</h2>${t.fazer.map(a => linhaAula(a)).join('')}${t.ja.map(a => linhaAula(a, 1)).join('')}
-    <p class="sm mut">${t.fazer.length ? 'Faça separados ao longo do dia, antes das refeições.' : 'Treino do dia completo. Agora ele precisa dormir.'}${n > 1 ? ' ' + n + ' dias seguidos treinando.' : ''}</p>
-    <h2>Rotina de hoje</h2>${rotina().map(([k, tx, q]) => `<div class="row" style="flex-wrap:wrap"><span style="flex:1 1 200px"><b>${tx}</b>${k === 'ref' ? `<span class="sm mut">${r ? `${r.g} g por dia, ${r.n} × ${r.cada} g` : 'Pese ele para calcular a ração'}</span>` : ''}</span><span class="cks">${Array.from({ length: q }, (_, i) => `<button class="ck ${i < (dia[k] || 0) ? 'on' : ''}" data-a="rot" data-i="${k}" data-n="${i + 1}" aria-label="${tx} ${i + 1}">✓</button>`).join('')}</span></div>`).join('')}
+    const t = treinosHoje(), dia = diaDoc().feito || {}, r = racao(), p = pend()[0], u = ultimoTreino(), aqui = comEle(), completo = !t.fazer.length;
+    const saude = p && dif(hoje(), p.data) <= 7 ? `<div class="cx"><h3>${esc(p.titulo)}</h3><p class="${dif(hoje(), p.data) <= 0 ? 'al' : ''}">${br(p.data)}, ${quando(p.data)}</p><button class="se" data-a="tab" data-i="saude">Abrir saúde</button></div>` : '';
+    const cuida = `<h2>No dia a dia</h2><div class="cx" style="background:#fff"><p>${r ? `Ração: <b>${r.g} g por dia</b>, ${r.n} × ${r.cada} g.${pesoVelho() ? ' <span class="al">Peso antigo.</span>' : ''}` : 'Pese ele para calcular a ração.'} Comida, água e xixi ficam com quem está lá.</p><button class="se" data-a="recado">Recado para quem cuida</button></div>`;
+    return (aqui ? `${saude}
+    <h2>Treinos desta visita</h2>${t.fazer.map(a => linhaAula(a)).join('')}${t.ja.map(a => linhaAula(a, 1)).join('')}
+    <p class="sm mut">${completo ? 'Deixe ele descansar pelo menos meia hora antes de fazer mais.' : 'Um de cada vez, com descanso no meio.'}</p>${completo ? '<button class="se" data-a="maisTreino">Mais um treino</button>' : ''}
+    <h2>Aproveite que está aí</h2><div class="row"><span><b>Pesar</b><span class="sm mut">${pesos().at(-1) ? 'Último: ' + num(pesos().at(-1).kg) + ' kg, ' + ha(pesos().at(-1).data) : 'Ainda sem peso'}</span></span><button class="ck ${S.weights.some(w => w.data === hoje()) ? 'on' : ''}" data-a="peso" aria-label="Pesar">✓</button></div>${visita().map(([k, tx]) => `<div class="row"><span><b>${tx}</b></span><button class="ck ${dia[k] ? 'on' : ''}" data-a="rot" data-i="${k}" data-n="1" aria-label="${tx}">✓</button></div>`).join('')}
+    ${cuida}` : `<div class="cx" style="background:#fff"><h3>Está com ele agora?</h3><p>${u ? 'Último treino ' + ha(u) + '.' : 'Vocês ainda não treinaram.'} Toque quando chegar, que eu monto os treinos e o que conferir.</p><button class="go w" data-a="cheguei">Estou com ele</button></div>
+    ${saude}${cuida}
+    <h2>Na próxima visita</h2>${t.fazer.map(a => linhaAula(a)).join('')}<p class="sm mut">Dá para ler os passos antes de ir.</p>`) + `
     <h2>Ferramentas</h2><div class="g2"><button class="se" data-a="clicker">Clicker</button><button class="se" data-a="peso">Anotar peso</button><button class="se" data-a="tab" data-i="cmd">Apito</button>${SRV ? '<button class="se" data-a="mais" data-i="problemas">Problemas</button>' : '<button class="se" data-a="mais" data-i="perguntar">Perguntar</button>'}</div>`;
   },
   plano() {
@@ -115,8 +140,8 @@ const T = {
     if (sub === 'problemas') return volta('Resolver um problema') + PROBLEMAS.map(([t, pq, ps, nao]) => `<details><summary>${t}</summary><p>${pq}</p><h3>O que fazer</h3><ol>${ps.map(p => `<li>${W(p)}</li>`).join('')}</ol><p><b>Evite.</b> ${W(nao)}</p></details>`).join('');
     if (sub === 'diario') { const l = [...S.logs].sort((a, b) => b.ts - a.ts), nt = { 3: 'Foi bem', 2: 'Mais ou menos', 1: 'Difícil' }; return volta('Diário de treino') + `<p>${l.length} treinos, ${num(Math.round(l.reduce((s, x) => s + (x.seg || 0), 0) / 60))} minutos no total.</p>` + (l.slice(0, 200).map(x => `<div class="row"><span><b>${esc((AULAS.find(a => a.id === x.aula) || {}).t || x.aula)}</b><span class="sm mut">${br(x.data)} · ${nt[x.nota] || ''}${x.cliques ? ' · ' + x.cliques + ' cliques' : ''}</span></span><button class="se" data-a="delLog" data-i="${esc(x.id)}">Apagar</button></div>`).join('') || '<p>O primeiro treino aparece aqui.</p>'); }
     if (sub === 'perguntar') return volta('Perguntar') + `<p>Respostas do Claude, que já sabe a idade, o peso e os treinos dele. Não substitui o veterinário.</p><div class="fx">${PERG.map((p, i) => `<button class="se" data-a="perg" data-n="${i}">${p}</button>`).join('')}</div><div id="chat">${chatHtml()}</div><form id="fp"><label for="q">Outra pergunta</label><input id="q" autocomplete="off" value="${esc(rasc)}"><p><button class="go">Perguntar</button></p></form>`;
-    if (sub === 'avisos') { setTimeout(estadoAvisos); return volta('Notificações') + `<div class="cx" id="nst">Verificando…</div><div class="fx"><button class="go" data-a="ligaAvisos" id="nli" hidden>Ativar neste celular</button><button class="se" data-a="testaAvisos" id="nte" hidden>Mandar um teste</button><button class="se" data-a="desligaAvisos" id="nde" hidden>Desligar</button></div><p>Chega um aviso por dia, às 7h, se houver algo pendente:</p><ul><li><b>Vacina e vermífugo:</b> na véspera, no dia e enquanto estiver atrasado.</li><li><b>Treino:</b> quantos faltam no dia.</li><li><b>Peso:</b> quando passar uma semana sem pesar.</li></ul><p>O número na bolinha vermelha do ícone é quantas dessas coisas faltam. Ele diminui quando você marca no app.</p>`; }
-    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Todo dia, abra Hoje.</b> São até 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para hoje ou atrasado. Os avisos do Any.do continuam: se mudar uma data aqui, mude lá também.</li>${SRV ? '<li><b>Aviso no celular às 7h:</b> ative uma vez em Mais, Notificações.</li>' : ''}<li><b>Pese uma vez por semana.</b> A ração em gramas se ajusta sozinha.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
+    if (sub === 'avisos') { setTimeout(estadoAvisos); return volta('Notificações') + `<div class="cx" id="nst">Verificando…</div><div class="fx"><button class="go" data-a="ligaAvisos" id="nli" hidden>Ativar neste celular</button><button class="se" data-a="testaAvisos" id="nte" hidden>Mandar um teste</button><button class="se" data-a="desligaAvisos" id="nde" hidden>Desligar</button></div><p>Chega às 7h, só quando houver algo pendente. Treino e peso, sozinhos, avisam só às sextas.</p><ul><li><b>Vacina e vermífugo:</b> na véspera, no dia e enquanto estiver atrasado.</li><li><b>Treino:</b> só um lembrete quando passar uma semana sem treinar.</li><li><b>Peso:</b> a cada 15 dias até os 6 meses, depois uma vez por mês.</li></ul><p>O número na bolinha vermelha do ícone é quantas dessas coisas faltam. Ele diminui quando você marca no app.</p>`; }
+    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Quando estiver com ele, toque em "Estou com ele".</b> Aparecem 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe, e o que conferir na visita. Sobrou tempo? Toque em "Mais um treino".</li><li><b>O dia a dia é de quem mora lá.</b> "Recado para quem cuida" monta a mensagem com ração, água, xixi e o que não pode, pronta para o WhatsApp.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para hoje ou atrasado. Os avisos do Any.do continuam: se mudar uma data aqui, mude lá também.</li>${SRV ? '<li><b>Aviso no celular às 7h:</b> ative uma vez em Mais, Notificações.</li>' : ''}<li><b>Pese em toda visita,</b> ou peça o peso a quem cuida. A ração em gramas se ajusta sozinha: mande o recado de novo quando mudar.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
     return `<h2>Mais</h2>${[['problemas', 'Resolver um problema', 'Morder calcanhar, correr atrás de carro, fugir para o rebanho'], ['perguntar', 'Perguntar', 'Tire dúvidas sobre o treino dele'], ['diario', 'Diário de treino', 'Tudo o que já foi feito'], ['como', 'Como funciona', 'E como usar melhor'], ...(SRV ? [['avisos', 'Notificações', 'Aviso às 7h e bolinha no ícone']] : [])].filter(x => !(SRV && x[0] === 'perguntar')).map(([k, t, x]) => `<button class="row" data-a="mais" data-i="${k}"><span><b>${t}</b><span class="sm mut">${x}</span></span></button>`).join('')}<button class="row" data-a="edDog"><span><b>Dados dele</b><span class="sm mut">Nome, nascimento, ração, veterinário</span></span></button>`;
   }
 };
@@ -135,7 +160,7 @@ function desenha() {
     $('#v').dataset.t = eh;
     if (aba === 'cmd') poe();
   }
-  const b = { saude: pend().some(h => h.data <= hoje()), hoje: pronto.has('logs') && pronto.has('dog') && treinosHoje().fazer.length > 0 };
+  const b = { saude: pend().some(h => h.data <= hoje()), hoje: pronto.has('logs') && pronto.has('days') && comEle() && treinosHoje().fazer.length > 0 };
   $('#n').innerHTML = Object.entries(IC).map(([k, [t, p]]) => `<button data-a="tab" data-i="${k}" ${aba === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}${b[k] ? '<i role="img" aria-label="pendente"></i>' : ''}</button>`).join('');
 }
 // junta linhas e sanfonas seguidas num cartão branco, como no app das ovelhas
@@ -184,6 +209,10 @@ const A = {
   mais: (i) => { aba = 'mais'; sub = i || null; desenha(); scrollTo(0, 0); },
   aula, treina, fecha, clicker: () => treina(null), cmd: comando,
   async nota(_, n, b) { const s = sess; if (!s) return; b.disabled = true; const nv = { aula: s.id, data: hoje(), ts: Date.now(), nota: n, seg: Math.min(3600, Math.round((Date.now() - s.t0) / 1000)), cliques: s.c }; const antes = pontos(s.id); if (await grava('logs', novoId(), nv)) { fecha(); aviso(n === 3 ? (antes === 2 && !logsDe(s.id).some(l => l.data === nv.data && l.nota === 3 && l.ts !== nv.ts) ? 'Aprendido! Agora é só revisar.' : 'Boa! Treino salvo.') : n === 2 ? 'Salvo. Amanhã tem mais.' : 'Salvo. Amanhã volte um passo.'); } else b.disabled = false; },
+  async cheguei() { if (await grava('days', hoje(), { ...limpo(diaDoc()), visita: true })) scrollTo(0, 0); },
+  async maisTreino() { const d = limpo(diaDoc()); await grava('days', hoje(), { ...d, visita: true, extra: Math.max(d.extra || 0, treinosHoje().ja.length - 3) + 1 }); },
+  recado() { const t = recado(); abre(`<h2 style="margin-top:8px">Recado para quem cuida</h2><p>Feito com a idade, o peso e as vacinas de hoje. Mande de novo quando a ração mudar.</p><div class="m" id="rec"></div><div class="g2"><a class="go" style="text-align:center;text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Mandar no WhatsApp</a><button class="se" data-a="copiaRecado">Copiar</button></div>`); $('#rec').textContent = t; },
+  async copiaRecado() { try { await navigator.clipboard.writeText($('#rec').textContent); aviso('Copiado.'); } catch (e) { aviso('Não consegui copiar. Segure o dedo no texto e copie.'); } },
   async rot(k, n) { const d = limpo(S.days[hoje()] || {}), f = { ...(d.feito || {}) }; f[k] = f[k] === n ? n - 1 : n; await grava('days', hoje(), { ...d, feito: f }); },
   async soc(k) { const i = { ...S.social }; i[k] ? delete i[k] : i[k] = hoje(); await grava('dog', 'social', { itens: i }); },
   async okSaude(i) { const h = S.health.find(x => x.id === i); await grava('health', i, { ...limpo(h), feito: h.feito ? null : hoje() }); },
@@ -208,7 +237,7 @@ const PERG = ['O que faço com ele hoje?', 'Ele morde minha mão', 'Quando pode 
 let chat = [], ocup = false, rasc = '', sample;
 const chatHtml = () => chat.map(m => `<div class="m ${m.role === 'user' ? 'eu' : ''}">${esc(m.content)}</div>`).join('');
 const contexto = () => { const p = pesos().at(-1), r = racao(); return `Você é um treinador experiente de Border Collie de pastoreio, respondendo ao dono no celular. Responda em português do Brasil, texto simples sem markdown, no máximo 120 palavras, direto, com passos práticos. Use só reforço positivo e controle de acesso ao rebanho; nunca castigo físico ou choque. Se houver sinal de doença, mande ao veterinário; não passe dose de remédio. Lembre da ivermectina de gado ou ovelha se o assunto for vermífugo. Se não souber, diga.
-Cão: ${nome()}, Border Collie macho, vive em fazenda no Rio Grande do Sul com ovelhas e gado, vai trabalhar com os dois. Nascido em ${S.dog.nasc || '?'}, hoje ${hoje()}, idade ${idadeTxt()}. Fase: ${fase().nome}. Peso: ${p ? p.kg + ' kg em ' + p.data : 'não anotado'}. Ração calculada: ${r ? r.g + ' g/dia' : 'sem peso'}.
+Cão: ${nome()}, Border Collie macho, vai viver em fazenda no Rio Grande do Sul com ovelhas e gado e trabalhar com os dois. O dono não mora lá: treina em visitas, não todo dia, e outra pessoa cuida da rotina. Não proponha tarefas diárias para o dono. Nascido em ${S.dog.nasc || '?'}, hoje ${hoje()}, idade ${idadeTxt()}. Fase: ${fase().nome}. Peso: ${p ? p.kg + ' kg em ' + p.data : 'não anotado'}. Ração calculada: ${r ? r.g + ' g/dia' : 'sem peso'}.
 Aprendidos: ${AULAS.filter(a => sabe(a.id)).map(a => a.t).join(', ') || 'nenhum ainda'}. Treinos sugeridos hoje: ${treinosHoje().fazer.map(a => a.t).join(', ') || 'completos'}.
 Últimos treinos: ${[...S.logs].sort((a, b) => b.ts - a.ts).slice(0, 12).map(l => l.data + ' ' + l.aula + ' nota ' + l.nota + '/3').join('; ') || 'nenhum'}.
 Saúde pendente: ${pend().slice(0, 4).map(h => h.titulo + ' ' + h.data).join('; ') || 'nada'}.
