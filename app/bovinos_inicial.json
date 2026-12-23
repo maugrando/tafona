@@ -1,0 +1,574 @@
+{
+ "fonte": "Controle_Rebanho.xlsx (23/12/2026)",
+ "touros": [
+  {
+   "codigo": "T001",
+   "nome": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "obs": null
+  },
+  {
+   "codigo": "T002",
+   "nome": "First Light",
+   "raca": {
+    "Angus": 1
+   },
+   "obs": null
+  },
+  {
+   "codigo": "T003",
+   "nome": "El Patron",
+   "raca": {
+    "Brangus": 1
+   },
+   "obs": null
+  },
+  {
+   "codigo": "T004",
+   "nome": "Aquiles",
+   "raca": {
+    "Angus": 1
+   },
+   "obs": null
+  },
+  {
+   "codigo": "T005",
+   "nome": "Amistoso",
+   "raca": {
+    "Wagyu": 1
+   },
+   "obs": null
+  },
+  {
+   "codigo": "T006",
+   "nome": "Grego",
+   "raca": {
+    "Brangus": 1
+   },
+   "obs": null
+  }
+ ],
+ "animais": [
+  {
+   "brinco": "B001",
+   "sexo": "F",
+   "nascimento": "2025-08-15",
+   "pai": "T001",
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B002",
+   "sexo": "F",
+   "nascimento": "2026-07-30",
+   "pai": "T002",
+   "mae": "B015",
+   "raca": {
+    "Angus": 0.5,
+    "Wagyu": 0.5
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B003",
+   "sexo": "F",
+   "nascimento": "2026-07-30",
+   "pai": "T002",
+   "mae": "B014",
+   "raca": {
+    "Angus": 0.5,
+    "Wagyu": 0.5
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B004",
+   "sexo": "F",
+   "nascimento": "2026-07-30",
+   "pai": "T002",
+   "mae": "B023",
+   "raca": {
+    "Angus": 0.5,
+    "Wagyu": 0.5
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B005",
+   "sexo": "F",
+   "nascimento": "2026-07-30",
+   "pai": "T002",
+   "mae": "B017",
+   "raca": {
+    "Angus": 0.5,
+    "Wagyu": 0.5
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B006",
+   "sexo": "F",
+   "nascimento": "2025-08-15",
+   "pai": "T001",
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B007",
+   "sexo": "F",
+   "nascimento": "2025-08-15",
+   "pai": "T001",
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B008",
+   "sexo": "M",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B009",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B010",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B011",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B012",
+   "sexo": "M",
+   "nascimento": "2025-08-15",
+   "pai": "T001",
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B013",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B014",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B015",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B016",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B017",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B018",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B019",
+   "sexo": "M",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B020",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B021",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B022",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B023",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": {
+    "Wagyu": 1
+   },
+   "origem": "comprado",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  },
+  {
+   "brinco": "B024",
+   "sexo": "F",
+   "nascimento": null,
+   "pai": null,
+   "mae": null,
+   "raca": null,
+   "origem": "nascido",
+   "entrada": null,
+   "situacao": "ativo",
+   "saida": null,
+   "obs": null
+  }
+ ],
+ "ias": [
+  {
+   "vaca": "B014",
+   "data": "2025-10-17",
+   "touro": "T002",
+   "diag": "prenhe",
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B015",
+   "data": "2025-10-17",
+   "touro": "T002",
+   "diag": "prenhe",
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B017",
+   "data": "2025-10-17",
+   "touro": "T002",
+   "diag": "prenhe",
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B023",
+   "data": "2025-10-17",
+   "touro": "T002",
+   "diag": "prenhe",
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B009",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B010",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B011",
+   "data": "2026-10-03",
+   "touro": "T004",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B013",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B014",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B015",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B016",
+   "data": "2026-10-03",
+   "touro": "T004",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B017",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B018",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B020",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B021",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B022",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B023",
+   "data": "2026-10-03",
+   "touro": "T005",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  },
+  {
+   "vaca": "B024",
+   "data": "2026-10-03",
+   "touro": "T003",
+   "diag": null,
+   "diag_data": null,
+   "obs": null
+  }
+ ],
+ "partos": [
+  {
+   "vaca": "B015",
+   "data": "2026-07-30",
+   "bezerro": "B002",
+   "ia": "2025-10-17"
+  },
+  {
+   "vaca": "B014",
+   "data": "2026-07-30",
+   "bezerro": "B003",
+   "ia": "2025-10-17"
+  },
+  {
+   "vaca": "B023",
+   "data": "2026-07-30",
+   "bezerro": "B004",
+   "ia": "2025-10-17"
+  },
+  {
+   "vaca": "B017",
+   "data": "2026-07-30",
+   "bezerro": "B005",
+   "ia": "2025-10-17"
+  }
+ ],
+ "movimentos": []
+}

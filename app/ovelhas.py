@@ -1,4 +1,4 @@
-"""C2M · Cabanha Duas Marias — controle do rebanho ovino da fazenda.
+"""F2M · Fazenda Duas Marias — controle do rebanho ovino da fazenda.
 
 Rebanho, genealogia (quem pode cruzar com quem), monta a campo, parições,
 sanidade, pesagens, custos e painel. Banco SQLite próprio em /dados/ovelhas.db.
@@ -183,10 +183,10 @@ def criar_banco():
         if "diag" not in col_mo:
             con.execute("ALTER TABLE monta_ovelhas ADD COLUMN diag TEXT")        # prenhe | vazia | NULL
             con.execute("ALTER TABLE monta_ovelhas ADD COLUMN diag_data TEXT")
-        for chave, valor in [("raca_padrao", "Hampshire Down"), ("nome_rebanho", "C2M")]:
+        for chave, valor in [("raca_padrao", "Hampshire Down"), ("nome_rebanho", "F2M")]:
             con.execute("INSERT OR IGNORE INTO config (chave, valor) VALUES (?, ?)", (chave, valor))
         # nome antigo de fábrica -> nome do projeto (não mexe se o Mau já tiver trocado)
-        con.execute("UPDATE config SET valor = 'C2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona')")
+        con.execute("UPDATE config SET valor = 'F2M' WHERE chave = 'nome_rebanho' AND valor IN ('Ovelhas · Tafona', 'PBT · Projeto Borrego Tafona', 'Projeto Borrego Tafona', 'Borregos Tafona', 'Borrego Tafona', 'C2M')")
         rebanho_inicial(con)
         compra_inicial(con)
         if not con.execute("SELECT 1 FROM config WHERE chave='ajuste_15dez'").fetchone():
@@ -1346,19 +1346,25 @@ def _resumo_push():
     with closing(db()) as con:
         av = _alertas(con)
     importantes = [a for a in av if a["nivel"] in ("alto", "medio")]
+    try:   # F2M: o resumo das 7h junta ovinos e bovinos
+        import bovinos
+        importantes = [{**a, "texto": "Ovinos · " + a["texto"]} for a in importantes] + \
+                      [{**a, "texto": "Bovinos · " + a["texto"]} for a in bovinos.alertas_importantes()]
+    except Exception:
+        log.exception("avisos dos bovinos no resumo")
     if not importantes:
         return None
     linhas = [("🔴 " if a["nivel"] == "alto" else "🟠 ") + a["texto"] for a in importantes[:4]]
     if len(importantes) > 4:
         linhas.append(f"+{len(importantes) - 4} outro(s)")
-    titulo = f"C2M · {len(importantes)} tarefa(s)"
+    titulo = f"F2M · {len(importantes)} tarefa(s)"
     return titulo, "\n".join(linhas), len(importantes)
 
 
 @router.post("/api/ovelhas/push/teste")
 def push_teste():
     r = _resumo_push()
-    titulo, corpo, n = r if r else ("C2M · notificações ligadas", "Tudo em dia no rebanho. Os avisos chegam aqui às 7h.", 0)
+    titulo, corpo, n = r if r else ("F2M · notificações ligadas", "Tudo em dia no rebanho. Os avisos chegam aqui às 7h.", 0)
     ok, falha = _enviar_push(titulo, corpo, n)
     if not ok and not falha:
         raise HTTPException(400, "nenhum aparelho inscrito")
