@@ -1024,14 +1024,9 @@ def _alertas(con, todos=False):
         av.append(a)
     # --- Famacha 4 ou 5 na última avaliação, sem vermífugo depois dela
     # sanidade: só o que o Mau cadastra com data de repetição (orientação do veterinário). Nada de protocolo automático.
-    # --- monta: tirar o carneiro, vacina pré-parto, parição
+    # --- monta: diagnóstico e parição
     for m in _montas(con):
-        if m["aberta"]:
-            dias_lote = (hj - d(m["inicio"])).days
-            if dias_lote >= MONTA_DIAS:
-                _aviso(av, f"tirar-carneiro:{m['id']}", "alto" if dias_lote >= MONTA_DIAS + 15 else "medio", "monta",
-                       f"Tirar o carneiro {m['carneiro_brinco']} do lote: está há {dias_lote} dias com as ovelhas", None,
-                       "tirar_carneiro", "Tirar carneiro", m["id"])
+        # o carneiro fica com as ovelhas até o desmame dos primeiros cordeiros: sem aviso de "tirar carneiro"
         de, ate = d(m["paricao_de"]), d(m["paricao_ate"])
         # diagnóstico de gestação: ultrassom 30 a 60 dias depois da IA ou da saída do carneiro
         if m["fim"]:
@@ -1097,7 +1092,7 @@ def _alertas(con, todos=False):
 
 
 def _proximas(con):
-    """Tarefas agendadas que ainda não viraram aviso (sanidade com repetição, tirar carneiro, ultrassom)."""
+    """Tarefas agendadas que ainda não viraram aviso (sanidade com repetição, ultrassom)."""
     hj = dia()
     out = []
     grupos = {}
@@ -1111,11 +1106,7 @@ def _proximas(con):
     for (tipo, prox), g in grupos.items():
         out.append({"data": prox, "texto": f"{tipo}{' (' + g['produto'] + ')' if g['produto'] else ''}: {g['n']} animal(is)"})
     for m in _montas(con):
-        if m["aberta"]:
-            tirar = d(m["inicio"]) + timedelta(days=MONTA_DIAS)
-            if tirar > hj:
-                out.append({"data": tirar.isoformat(), "texto": f"Tirar o carneiro {m['carneiro_brinco']} do lote"})
-        elif m["fim"]:
+        if m["fim"]:
             us = d(m["fim"]) + timedelta(days=30)
             if us > hj and any(not o["diag"] and not o["pariu"] for o in m["ovelhas"]):
                 out.append({"data": us.isoformat(), "texto": f"Ultrassom das ovelhas da monta com {m['carneiro_brinco']}"})
