@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>C2M · Cabanha Duas Marias</title>
+<title>F2M · Fazenda Duas Marias</title>
 <link rel="manifest" href="/ovelhas/manifest.json">
-<link rel="icon" href="/ovelhas/ovelha.png?v=8">
-<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=8">
+<link rel="icon" href="/ovelhas/ovelha.png?v=9">
+<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=9">
 <meta name="theme-color" content="#ede4d3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="C2M">
+<meta name="apple-mobile-web-app-title" content="F2M">
 <meta name="format-detection" content="telephone=no">
 <style>
   :root { --verde:#2d241f; --verde2:#6b5546; --telha:#ede4d3; --creme:#f3efe4; --carne:#9b2c1f; --cinza:#6b6b6b; --borda:#d8d2c2; --ok:#2e7d32; --at:#c77700; --nao:#b3261e; }
@@ -154,6 +154,18 @@
   .brc i { display:inline-block; width:12px; height:17px; border-radius:3px 3px 7px 7px; border:1px solid #0004; }
   .chip.cor { display:inline-flex; align-items:center; gap:6px; }
   .chip.cor i { width:14px; height:14px; border-radius:50%; border:1px solid #0004; display:inline-block; }
+  .titulo { flex:0 0 auto; background:none; border:0; padding:0; }
+  .titulo img.marca { height:36px; }
+  .especies { flex:1; display:flex; background:#e2d7c2; border-radius:999px; padding:3px; min-width:0; }
+  .especies button { flex:1; border:0; background:none; border-radius:999px; padding:8px 0; font-size:15px; font-weight:800; color:#6b5546; }
+  .especies button.on { background:var(--verde); color:#ede4d3; }
+  .sino { color:var(--verde); }
+  body.sem-abas { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  body.sem-abas .rodape { display:none; }
+  .novo-animal { display:flex; justify-content:flex-end; margin:0 0 10px; }
+  .home-esp { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  .home-esp .ic { font-size:30px; }
+  .home-esp .tx { flex:1; } .home-esp .tx small { display:block; color:var(--cinza); font-size:14px; }
   #toast { top: calc(env(safe-area-inset-top) + 70px); bottom:auto; z-index:50; box-shadow:0 4px 14px #0004; }
 </style>
 </head>
@@ -161,15 +173,45 @@
 
 <header>
   <div class="linha">
-    <div class="titulo"><img class="marca" src="/ovelhas/marca-escura.png?v=8" alt="C2M · Cabanha Duas Marias"><span id="tituloApp" hidden></span></div>
+    <button class="titulo" onclick="irHome()" aria-label="Página inicial"><img class="marca" src="/ovelhas/marca-escura.png?v=9" alt="F2M · Fazenda Duas Marias"><span id="tituloApp" hidden></span></button>
+    <div class="especies" role="tablist">
+      <button id="espBovinos" role="tab" onclick="irEspecie('bovinos')">Bovinos</button>
+      <button id="espOvinos" role="tab" onclick="irEspecie('ovinos')">Ovinos</button>
+    </div>
     <button class="sino" onclick="irAvisos()" aria-label="Avisos">🔔<span class="bolinha" id="bolinha"></span></button>
-    <button class="btn-top" onclick="abrirNovoAnimal()">+ Animal</button>
   </div>
 </header>
 
 <main>
+  <!-- ======================= INÍCIO (F2M) ======================= -->
+  <section class="aba" id="aba-home">
+    <div class="card home-esp" onclick="irEspecie('bovinos')" role="button" tabindex="0">
+      <div class="ic">🐄</div><div class="tx"><b>Bovinos</b><small id="homeBovinos">em construção</small></div><div>›</div>
+    </div>
+    <div class="card home-esp" onclick="irEspecie('ovinos')" role="button" tabindex="0">
+      <div class="ic">🐑</div><div class="tx"><b>Ovinos</b><small id="homeOvinos"></small></div><div>›</div>
+    </div>
+    <div class="card">
+      <h2 id="tituloAvisosHome">Avisos e tarefas</h2>
+      <div id="alertasHome"></div>
+    </div>
+    <div class="card">
+      <h2>Próximos partos</h2>
+      <div id="partosHome"></div>
+    </div>
+  </section>
+
+  <!-- ======================= BOVINOS (em construção) ======================= -->
+  <section class="aba" id="aba-bovinos">
+    <div class="card">
+      <h2>Bovinos</h2>
+      <p>Em construção. Esta parte vai ter rebanho com busca por brinco, raça por composição, inseminação e IATF por lote, banco de sêmen, diagnóstico de prenhez, partos, sanidade e movimentações.</p>
+      <p style="color:var(--cinza)">Os dados entram da planilha do gado.</p>
+    </div>
+  </section>
+
   <!-- ======================= PAINEL ======================= -->
-  <section class="aba ativa" id="aba-painel">
+  <section class="aba" id="aba-painel">
     <div class="kpis" id="kpis"></div>
     <div class="card">
       <h2 id="tituloAvisos">Avisos e tarefas</h2>
@@ -187,6 +229,7 @@
 
   <!-- ======================= REBANHO ======================= -->
   <section class="aba" id="aba-rebanho">
+    <div class="novo-animal"><button class="btn-top" onclick="abrirNovoAnimal()">+ Animal</button></div>
     <div class="chips" id="filtroRebanho">
       <button class="chip sel" data-f="ativos" onclick="filtrarRebanho(this)">Ativos</button>
       <button class="chip" data-f="F" onclick="filtrarRebanho(this)">Fêmeas</button>
@@ -298,6 +341,8 @@
     <div class="card ajuda" id="ajuda">
       <h2>Como funciona</h2>
       <p>Este app é o caderno das ovelhas: quem é quem, quem é filho de quem, quem pode cruzar com quem, o que cada animal tomou, quanto pesa e quanto custou. Quase tudo é por botão. Só se digita brinco, peso e valor.</p>
+      <h3>Início, Bovinos e Ovinos</h3>
+      <p>Tocar na marca leva para o <b>início</b>: resumo dos rebanhos, avisos e próximos partos. No alto, <b>Bovinos | Ovinos</b> troca a parte de baixo inteira. Com o app fechado ele abre no início; se você só saiu e voltou, continua onde estava. O <b>+ Animal</b> fica na aba Rebanho.</p>
       <h3>Rotina sugerida</h3>
       <ul>
         <li><b>Chegou animal:</b> <b>+ Animal</b> no topo. Brinco, sexo, nascimento (pode ser aproximado), de onde veio e o valor pago. O valor vira despesa sozinho.</li>
@@ -327,7 +372,7 @@
 
 <div class="rodape">
   <div class="tabs">
-    <button class="tab ativa" id="tabPainel" onclick="aba('painel',this)"><span class="ic">🏠</span>Painel<span class="bolinha" id="bolinhaTab"></span></button>
+    <button class="tab ativa" id="tabPainel" onclick="aba('painel',this)"><span class="ic">📊</span>Painel<span class="bolinha" id="bolinhaTab"></span></button>
     <button class="tab" onclick="aba('rebanho',this)"><span class="ic">🐑</span>Rebanho</button>
     <button class="tab" onclick="aba('repro',this)"><span class="ic">❤️</span>Reprodução</button>
     <button class="tab" onclick="aba('sanidade',this)"><span class="ic">💉</span>Sanidade</button>
@@ -490,11 +535,38 @@ function selTodos(id) { $(id).querySelectorAll('.chip').forEach(c => c.classList
 function selNenhum(id) { $(id).querySelectorAll('.chip').forEach(c => c.classList.remove('sel')); }
 function selecionados(id) { return [...$(id).querySelectorAll('.chip.sel')].map(c => +c.dataset.id); }
 
-function aba(nome, btn) {
+// ---- F2M: página inicial, Bovinos | Ovinos. O lugar fica guardado enquanto o app está aberto; fechado, volta para o início.
+const TABS_OVINOS = ['painel', 'rebanho', 'repro', 'sanidade', 'custos', 'mais'];
+function guardarLugar(esp, nome) { try { sessionStorage.setItem('f2m_lugar', JSON.stringify({esp, aba: nome})); } catch (_) {} }
+function mostrar(secao, esp) {
   document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
-  $('aba-' + nome).classList.add('ativa'); btn.classList.add('ativa');
+  $('aba-' + secao).classList.add('ativa');
+  $('espBovinos').classList.toggle('on', esp === 'bovinos'); $('espOvinos').classList.toggle('on', esp === 'ovinos');
+  $('espBovinos').setAttribute('aria-selected', esp === 'bovinos'); $('espOvinos').setAttribute('aria-selected', esp === 'ovinos');
+  document.body.classList.toggle('sem-abas', esp !== 'ovinos');
   window.scrollTo(0, 0);
+}
+async function irHome() { mostrar('home', null); guardarLugar('home'); return carregarHome(); }
+function irEspecie(esp) {
+  if (esp === 'bovinos') { mostrar('bovinos', 'bovinos'); guardarLugar('bovinos'); return; }
+  const ult = E.ultimaAbaOvinos || 'painel';
+  return aba(ult, document.querySelectorAll('.tab')[TABS_OVINOS.indexOf(ult)]);
+}
+async function carregarHome() {
+  const p = await api('/api/ovelhas/painel');
+  const c = p.contagem;
+  $('homeOvinos').textContent = `${c.total} no rebanho · ${c.ovelhas} ovelhas · ${c.carneiros} carneiro${c.carneiros === 1 ? '' : 's'}${c.cordeiros ? ' · ' + c.cordeiros + ' cordeiros' : ''}`;
+  desenharAvisos(p.alertas); atualizarBolinha(p.pendentes);
+  const grupos = {};
+  for (const x of p.proximas_paricoes) { const k = x.de + x.ate + x.carneiro; (grupos[k] ||= {...x, n: 0}).n++; }
+  $('partosHome').innerHTML = p.proximas_paricoes.length ? Object.values(grupos).map(x =>
+    `<div class="al baixo">Ovinos: <b>${x.n} ovelha${x.n > 1 ? 's' : ''}</b> entre <b>${fd(x.de)}</b> e <b>${fd(x.ate)}</b></div>`).join('') : '<div class="vazio">Nenhum parto previsto.</div>';
+}
+function aba(nome, btn) {
+  mostrar(nome, 'ovinos');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativa'));
+  btn.classList.add('ativa');
+  E.ultimaAbaOvinos = nome; guardarLugar('ovinos', nome);
   return ({painel: carregarPainel, rebanho: desenharRebanho, repro: carregarRepro, sanidade: desenharSanidade, custos: carregarCustos, mais: desenharMais})[nome]();
 }
 
@@ -557,20 +629,21 @@ async function carregarPainel() {
 // ---------------------------------------------------------------- avisos e tarefas
 function desenharAvisos(lista) {
   E.avisos = lista;
-  $('alertas').innerHTML = lista.length ? lista.map((a, i) => `
+  const html = lista.length ? lista.map((a, i) => `
     <div class="al ${a.nivel}"><span class="tx">${a.nivel === 'alto' ? '🔴 ' : a.nivel === 'medio' ? '🟠 ' : ''}${esc(a.texto)}</span>
       <div class="acs">
         ${a.acao ? `<button class="pri" onclick="acaoAviso(${i})">${esc(a.rotulo || 'Abrir')}</button>` : ''}
         ${a.manual ? `<button onclick="estadoAviso(${i},'feito')">✓ Feito</button>` : ''}
         <button onclick="estadoAviso(${i},'adiar')">Adiar 7 dias</button>
-      </div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia. 🐑</div>';
+      </div></div>`).join('') : '<div class="vazio">Nada pendente. Tudo em dia.</div>';
+  $('alertas').innerHTML = html; $('alertasHome').innerHTML = html;
 }
 function atualizarBolinha(n) {
   for (const id of ['bolinha', 'bolinhaTab']) { const b = $(id); b.textContent = n > 9 ? '9+' : n; b.style.display = n ? 'block' : 'none'; }
   try { if ('setAppBadge' in navigator) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (_) {}
 }
 async function atualizarAvisos() { try { const j = await api('/api/ovelhas/avisos'); atualizarBolinha(j.pendentes); return j; } catch (_) {} }
-function irAvisos() { aba('painel', $('tabPainel')); setTimeout(() => $('tituloAvisos').scrollIntoView({behavior: 'smooth', block: 'start'}), 300); }
+function irAvisos() { irHome(); setTimeout(() => $('tituloAvisosHome').scrollIntoView({behavior: 'smooth', block: 'start'}), 300); }
 async function estadoAviso(i, acao) {
   const a = E.avisos[i];
   const j = await api('/api/ovelhas/avisos/estado', {method: 'POST', body: {chave: a.chave, acao, dias: 7}});
@@ -935,20 +1008,24 @@ async function salvarPesagens() {
   if (!itens.length) return toast('Nenhum peso digitado');
   try { const r = await api('/api/ovelhas/pesagens', {method: 'POST', body: {data: $('pesData').value, itens}}); toast(`${r.n} peso(s) salvo(s)`); desenharMais(); atualizarAvisos(); } catch (e) { toast(e.message); }
 }
-async function salvarConfig() { E.config = await api('/api/ovelhas/config', {method: 'POST', body: {raca_padrao: $('cfgRaca').value, nome_rebanho: $('cfgNome').value}}); $('tituloApp').textContent = E.config.nome_rebanho || 'C2M'; toast('Salvo'); }
+async function salvarConfig() { E.config = await api('/api/ovelhas/config', {method: 'POST', body: {raca_padrao: $('cfgRaca').value, nome_rebanho: $('cfgNome').value}}); $('tituloApp').textContent = E.config.nome_rebanho || 'F2M'; toast('Salvo'); }
 
 // ---------------------------------------------------------------- início
 (async () => {
   E.config = await api('/api/ovelhas/config');
-  $('tituloApp').textContent = E.config.nome_rebanho || 'C2M';
+  $('tituloApp').textContent = E.config.nome_rebanho || 'F2M';
   await carregarAnimais();
-  carregarPainel();
+  let lugar = null; try { lugar = JSON.parse(sessionStorage.getItem('f2m_lugar') || 'null'); } catch (_) {}
+  if (lugar && lugar.esp === 'ovinos' && TABS_OVINOS.includes(lugar.aba)) { E.ultimaAbaOvinos = lugar.aba; irEspecie('ovinos'); }
+  else if (lugar && lugar.esp === 'bovinos') irEspecie('bovinos');
+  else irHome();
+  atualizarAvisos();
   registrarSW();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return; atualizarAvisos();
     if (document.querySelector('dialog[open]')) return;
     const ativa = document.querySelector('.aba.ativa').id;
-    if (ativa === 'aba-painel') carregarPainel(); else if (ativa === 'aba-rebanho') desenharRebanho(); else if (ativa === 'aba-custos') carregarCustos();
+    if (ativa === 'aba-home') carregarHome(); else if (ativa === 'aba-painel') carregarPainel(); else if (ativa === 'aba-rebanho') desenharRebanho(); else if (ativa === 'aba-custos') carregarCustos();
   });
 })();
 </script>
