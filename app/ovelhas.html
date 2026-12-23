@@ -230,6 +230,9 @@
     <div class="acoes-top"><button class="b p" onclick="bvNovaIA()">Nova inseminação</button><button class="b" onclick="bvAbrirParto()">Registrar parto</button></div>
     <div class="card"><h2>Próximos partos</h2><div id="bvPartos"></div></div>
     <div class="card"><h2>Inseminações</h2><div id="bvLotes"></div></div>
+    <div class="card"><h2>Prazo do diagnóstico</h2>
+      <div class="duas"><div><label>Dias depois da inseminação</label><input type="number" id="bvDiasDiag" inputmode="numeric"></div><div><button class="b p" style="width:100%" onclick="bvSalvarDiasDiag()">Salvar</button></div></div>
+      <p style="margin:8px 0 0;color:var(--cinza);font-size:14px">O aviso do diagnóstico aparece só 7 dias antes dessa data.</p></div>
   </section>
 
   <section class="aba" id="aba-bv-semen">
@@ -398,7 +401,7 @@
       <h3>Bovinos</h3>
       <p><b>Rebanho:</b> busca por brinco e filtros (fêmeas, machos, prenhes, aguardando diagnóstico). A categoria (bezerra, novilha, vaca, garrote) sai da idade. Tocando no animal abre a ficha com pai, mãe, avós e bisavós, inseminações, filhos, sanidade e baixas.</p>
       <p><b>Raça por composição:</b> no cadastro, "Calcular pelos pais" faz a média da mãe com o touro (ex.: vaca Wagyu com sêmen Angus dá ½ Angus ½ Wagyu). Também dá para informar à mão (raça + fração) ou deixar "não sei".</p>
-      <p><b>Reprodução:</b> "Nova inseminação" registra o lote inteiro de uma vez: escolha a data, o touro e toque nas vacas. Cada vaca mostra a raça que o bezerro vai ter e avisa parentesco (⛔ filha, irmã ou neta do touro; ⚠️ primos). Depois de 30 dias aparece o aviso para lançar o diagnóstico (🤰 prenhe / ⭕ vazia). Prenhe ganha previsão de parto (283 dias) e aviso 30 dias antes. No parto, o bezerro já nasce cadastrado com pai, mãe e raça.</p>
+      <p><b>Reprodução:</b> "Nova inseminação" registra o lote inteiro de uma vez: escolha a data, o touro e toque nas vacas. Cada vaca mostra a raça que o bezerro vai ter e avisa parentesco (⛔ filha, irmã ou neta do touro; ⚠️ primos). O diagnóstico tem data fixa depois da inseminação (hoje 104 dias, dá para mudar em Reprodução) e o aviso só aparece 7 dias antes; aí você lança 🤰 prenhe / ⭕ vazia. Prenhe ganha previsão de parto (283 dias) e aviso 30 dias antes. No parto, o bezerro já nasce cadastrado com pai, mãe e raça.</p>
       <p><b>Sêmen:</b> os touros do botijão, com doses usadas, % de prenhez e filhos.</p>
       <p><b>Sanidade:</b> igual aos ovinos. Só avisa o que você cadastrar com data de repetição, 7 dias antes. O app não cria protocolo nenhum por conta.</p>
       <h3>Rotina sugerida</h3>
@@ -1346,7 +1349,7 @@ async function bvApagarMov(id) { if (!confirm('Apagar essa movimentação?')) re
 // ---- reprodução
 async function bvRepro() {
   const [r] = await Promise.all([api('/api/bovinos/reproducao'), bvCarregar()]);
-  BV.lotes = r.lotes; BV.touros = r.touros;
+  BV.lotes = r.lotes; BV.touros = r.touros; $('bvDiasDiag').value = r.dias_diag;
   const partos = {};
   for (const l of r.lotes) for (const i of l.ias) if (i.diag === 'prenhe' && !i.parto) (partos[i.parto_previsto] ||= []).push(i.vaca);
   $('bvPartos').innerHTML = Object.keys(partos).length ? Object.entries(partos).sort().map(([dt, vs]) =>
@@ -1357,11 +1360,14 @@ async function bvRepro() {
     for (const i of l.ias) c[i.parto ? 'pariu' : i.diag || 'aguardando']++;
     const porTouro = {}; for (const i of l.ias) (porTouro[i.touro] ||= []).push(i);
     return `<div class="lote">
-      <b style="font-size:17px">${fd(l.data)}</b> · ${l.ias.length} vaca(s) · parto previsto ${fd(l.parto_previsto)}
+      <b style="font-size:17px">${fd(l.data)}</b> · ${l.ias.length} vaca(s)${c.aguardando ? ` · diagnóstico <b>${fd(l.diag_previsto)}</b>` : ''} · parto previsto ${fd(l.parto_previsto)}
       <div style="font-size:14px;color:var(--cinza);margin:2px 0 6px">${c.pariu ? `✅ ${c.pariu} pariu · ` : ''}🤰 ${c.prenhe} prenhe · ⭕ ${c.vazia} vazia · ⏳ ${c.aguardando} aguardando</div>
       ${Object.entries(porTouro).map(([t, is]) => `<div style="font-size:15px;margin-bottom:4px"><b>${esc(t)}:</b> ${is.sort((a, b) => ordBrinco(a.vaca, b.vaca)).map(i => `${i.parto ? '✅' : i.diag === 'prenhe' ? '🤰' : i.diag === 'vazia' ? '⭕' : '⏳'}${esc(i.vaca)}`).join(', ')}</div>`).join('')}
       <div class="acs" style="display:flex;gap:8px;margin-top:6px"><button class="b s" onclick="bvAbrirDiag('${l.data}')">Diagnóstico</button></div></div>`;
   }).join('') : '<div class="vazio">Nenhuma inseminação.</div>';
+}
+async function bvSalvarDiasDiag() {
+  try { await api('/api/bovinos/dias-diag', {method: 'POST', body: {dias: $('bvDiasDiag').value}}); toast('Prazo salvo'); bvRepro(); bvAtualizarAvisos(); } catch (e) { toast(e.message); }
 }
 async function bvNovaIA() {
   await bvCarregar(); $('bvIaData').value = hoje(); $('bvIaObs').value = ''; erroEm('bvIaErro', ''); BV.iaTouro = null;
