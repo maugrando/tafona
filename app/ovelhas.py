@@ -21,7 +21,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 
 BASE = Path(__file__).parent
 DADOS = Path(os.environ.get("TAFONA_DADOS", "/dados"))
@@ -1231,6 +1231,7 @@ async def salvar_config(req: Request):
         return {r["chave"]: r["valor"] for r in con.execute("SELECT chave, valor FROM config")}
 
 
+@router.get("/f2m/exportar.zip")
 @router.get("/ovelhas/exportar.zip")
 def exportar():
     """Todas as tabelas em CSV (abre no Excel / Google Sheets)."""
@@ -1319,7 +1320,7 @@ async def push_sair(req: Request):
 def _enviar_push(titulo, corpo, pendentes):
     """Manda para todos os aparelhos inscritos. Retorna (enviados, falhas)."""
     from pywebpush import WebPushException, webpush
-    carga = json.dumps({"titulo": titulo, "corpo": corpo, "pendentes": pendentes, "url": "/ovelhas"}, ensure_ascii=False)
+    carga = json.dumps({"titulo": titulo, "corpo": corpo, "pendentes": pendentes, "url": "/f2m"}, ensure_ascii=False)
     with closing(db()) as con:
         inscritos = con.execute("SELECT endpoint, p256dh, auth FROM push_inscricoes").fetchall()
     ok = falha = 0
@@ -1401,25 +1402,40 @@ def iniciar_push():
     threading.Thread(target=_laco_push, name="push-ovelhas", daemon=True).start()
 
 
-@router.get("/ovelhas/sw.js")
+@router.get("/f2m/sw.js")
 def service_worker():
     return FileResponse(BASE / "static" / "ovelhas-sw.js", media_type="application/javascript",
-                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/ovelhas"})
+                        headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/f2m"})
+
+
+@router.get("/ovelhas/sw.js")
+def service_worker_antigo():
+    # o app instalado no endereço antigo: o service worker novo dele só se desliga
+    return Response("self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.registration.unregister()));",
+                    media_type="application/javascript", headers={"Cache-Control": "no-cache"})
 
 
 # ---------------------------------------------------------------- página e PWA
-@router.get("/ovelhas")
+@router.get("/f2m")
 def pagina():
     return FileResponse(BASE / "ovelhas.html", headers={"Cache-Control": "no-cache"})
 
 
-@router.get("/ovelhas/manifest.json")
+@router.get("/ovelhas")
+def pagina_antiga():
+    return RedirectResponse("/f2m", status_code=301)
+
+
+@router.get("/f2m/manifest.json")
 def manifesto():
     return FileResponse(BASE / "static" / "ovelhas-manifest.json", media_type="application/manifest+json")
 
 
+@router.get("/f2m/{arquivo}")
 @router.get("/ovelhas/{arquivo}")
 def estatico(arquivo: str):
+    nomes = {"icone.png": "ovelha.png", "icone-512.png": "ovelha-512.png"}
+    arquivo = nomes.get(arquivo, arquivo)
     permitidos = {"ovelha.png", "ovelha-512.png", "marca-escura.png"}
     if arquivo not in permitidos:
         raise HTTPException(404)

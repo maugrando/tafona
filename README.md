@@ -43,10 +43,10 @@ O backup precisa incluir `dados/`.
 
 # PBT · Projeto Borrego Tafona (módulo Ovelhas)
 
-Controle do rebanho ovino, no mesmo container, em **https://tafona.maugrando.com.br/ovelhas**.
+F2M (Fazenda Duas Marias): bovinos e ovinos, no mesmo container, em **https://tafona.maugrando.com.br/f2m** (o endereço antigo /ovelhas redireciona).
 Banco **SQLite** próprio em `./dados/ovelhas.db` (entra no mesmo backup). Sem login no app, como o Rótulos.
 
-- `app/ovelhas.py`: rotas `/ovelhas*` e `/api/ovelhas/*` (router incluído pelo `main.py`).
+- `app/ovelhas.py`: rotas `/f2m*` (página, manifesto, ícones, sw) e `/api/ovelhas/*`; bovinos em `app/bovinos.py` (`/api/bovinos/*`, `bovinos.db`) (router incluído pelo `main.py`).
 - `app/ovelhas.html`: a página (PWA, um arquivo só). Ícone `app/static/ovelha*.png`, manifesto `ovelhas-manifest.json`.
 - Tudo por botão; só se digita brinco, peso e valor. Aba **Mais → Como funciona** explica o uso.
 

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>F2M · Fazenda Duas Marias</title>
-<link rel="manifest" href="/ovelhas/manifest.json">
-<link rel="icon" href="/ovelhas/ovelha.png?v=9">
-<link rel="apple-touch-icon" href="/ovelhas/ovelha.png?v=9">
+<link rel="manifest" href="/f2m/manifest.json?v=10">
+<link rel="icon" href="/f2m/icone.png?v=10">
+<link rel="apple-touch-icon" sizes="180x180" href="/f2m/icone.png?v=10">
 <meta name="theme-color" content="#ede4d3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -181,7 +181,7 @@
 
 <header>
   <div class="linha">
-    <button class="titulo" onclick="irHome()" aria-label="Página inicial"><img class="marca" src="/ovelhas/marca-escura.png?v=9" alt="F2M · Fazenda Duas Marias"><span id="tituloApp" hidden></span></button>
+    <button class="titulo" onclick="irHome()" aria-label="Página inicial"><img class="marca" src="/f2m/marca-escura.png?v=10" alt="F2M · Fazenda Duas Marias"><span id="tituloApp" hidden></span></button>
     <div class="especies" role="tablist">
       <button id="espBovinos" role="tab" onclick="irEspecie('bovinos')">Bovinos</button>
       <button id="espOvinos" role="tab" onclick="irEspecie('ovinos')">Ovinos</button>
@@ -391,7 +391,7 @@
     <div class="card">
       <h2>Exportar</h2>
       <p style="font-size:15px;color:var(--cinza);margin:0 0 8px">Todas as tabelas em CSV (abre no Excel ou Google Sheets).</p>
-      <div class="botoes"><a class="b" style="text-align:center;text-decoration:none" href="/ovelhas/exportar.zip">Baixar planilhas</a></div>
+      <div class="botoes"><a class="b" style="text-align:center;text-decoration:none" href="/f2m/exportar.zip">Baixar planilhas</a></div>
     </div>
     <div class="card ajuda" id="ajuda">
       <h2>Como funciona</h2>
@@ -1148,12 +1148,12 @@ async function desenharMais() {
 }
 // ---------------------------------------------------------------- notificações (Web Push)
 const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
-async function registrarSW() { if (!('serviceWorker' in navigator)) return null; try { return await navigator.serviceWorker.register('/ovelhas/sw.js', {scope: '/ovelhas'}); } catch (_) { return null; } }
+async function registrarSW() { if (!('serviceWorker' in navigator)) return null; try { return await navigator.serviceWorker.register('/f2m/sw.js', {scope: '/f2m'}); } catch (_) { return null; } }
 async function statusNotificacoes() {
   const st = $('notifStatus'); const sup = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const ios = /iPhone|iPad/.test(navigator.userAgent), instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   let inscrito = false;
-  if (sup) { const reg = await navigator.serviceWorker.getRegistration('/ovelhas'); inscrito = !!(reg && await reg.pushManager.getSubscription()); }
+  if (sup) { const reg = await navigator.serviceWorker.getRegistration('/f2m'); inscrito = !!(reg && await reg.pushManager.getSubscription()); }
   $('btnNotifAtivar').style.display = inscrito ? 'none' : ''; $('btnNotifTeste').style.display = inscrito ? '' : 'none'; $('btnNotifSair').style.display = inscrito ? '' : 'none';
   if (!sup) st.textContent = ios && !instalado ? '⚠️ No iPhone, as notificações só funcionam com o app na Tela de Início. Adicione e abra por lá.' : '⚠️ Este navegador não aceita notificações.';
   else if (Notification.permission === 'denied') st.textContent = '⛔ Notificações bloqueadas para este site. Libere nas configurações do celular.';
@@ -1172,7 +1172,7 @@ async function ativarNotificacoes() {
 }
 async function testarNotificacao() { try { const r = await api('/api/ovelhas/push/teste', {method: 'POST', body: {}}); toast(`Teste enviado (${r.enviados})`); } catch (e) { toast(e.message); } }
 async function desligarNotificacoes() {
-  const reg = await navigator.serviceWorker.getRegistration('/ovelhas'); const sub = reg && await reg.pushManager.getSubscription();
+  const reg = await navigator.serviceWorker.getRegistration('/f2m'); const sub = reg && await reg.pushManager.getSubscription();
   if (sub) { await api('/api/ovelhas/push/sair', {method: 'POST', body: {endpoint: sub.endpoint}}); await sub.unsubscribe(); }
   toast('Notificações desligadas'); statusNotificacoes();
 }
