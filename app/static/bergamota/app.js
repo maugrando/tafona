@@ -100,7 +100,12 @@ const desenhoApito = n => { const tot = n.reduce((s, x) => s + x[2] + x[3], 0), 
 // ---------- telas ----------
 const pts = id => `<span class="pt" aria-label="${pontos(id)} de 3 treinos bons">${[0, 1, 2].map(i => `<u class="${i < pontos(id) ? 'on' : ''}"></u>`).join('')}</span>`;
 const linhaAula = (a, feito) => `<button class="row" data-a="aula" data-i="${a.id}"><span><b>${esc(a.t)}</b><span class="sm mut">${feito ? 'Feito hoje' : a.m + ' min'}${sabe(a.id) ? ' · aprendido' : ''}</span></span>${pts(a.id)}</button>`;
-const linhaSaude = h => { const n = dif(hoje(), h.data); return `<div class="row"><span><b>${esc(h.titulo)}</b><span class="sm ${!h.feito && n <= 0 ? 'al' : 'mut'}">${h.feito ? 'Feito em ' + br(h.feito) : br(h.data) + ' · ' + quando(h.data)}</span></span>${h.feito ? '' : `<button class="se" data-a="edSaude" data-i="${esc(h.id)}">Mudar</button>`}<button class="ck ${h.feito ? 'on' : ''}" data-a="okSaude" data-i="${esc(h.id)}" aria-label="${h.feito ? 'Desmarcar' : 'Marcar como feito'}">✓</button></div>`; };
+const TIPOS = [['vermifugo', 'Vermífugo'], ['antipulga', 'Antipulga'], ['vacina', 'Vacina'], ['remedio', 'Remédio'], ['outro', 'Outro']];
+const nomeTipo = k => (TIPOS.find(t => t[0] === k) || TIPOS[4])[1];
+const REPETE = [[0, 'Não repete'], [15, '15 dias'], [30, '30 dias'], [35, '35 dias'], [90, '3 meses'], [180, '6 meses'], [365, '1 ano']];
+const repTxt = n => (REPETE.find(x => x[0] === n) || [0, n + ' dias'])[1];
+const soma = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(d); };
+const linhaSaude = h => { const n = dif(hoje(), h.data), ex = [h.dose, h.repete ? 'repete em ' + repTxt(h.repete) : ''].filter(Boolean).map(esc).join(' · '); return `<div class="row"><span><b>${esc(h.titulo)}</b><span class="sm ${!h.feito && n <= 0 ? 'al' : 'mut'}">${h.feito ? 'Feito em ' + br(h.feito) : br(h.data) + ' · ' + quando(h.data)}</span>${ex ? `<span class="sm mut" style="display:block">${ex}</span>` : ''}</span><button class="se" data-a="edSaude" data-i="${esc(h.id)}">Mudar</button><button class="ck ${h.feito ? 'on' : ''}" data-a="okSaude" data-i="${esc(h.id)}" aria-label="${h.feito ? 'Desmarcar' : 'Marcar como feito'}">✓</button></div>`; };
 const T = {
   hoje() {
     const t = treinosHoje(), dia = diaDoc().feito || {}, r = racao(), p = pend()[0], u = ultimoTreino(), aqui = comEle(), completo = !t.fazer.length;
@@ -130,7 +135,7 @@ const T = {
   saude() {
     const perto = pend().filter(h => dif(hoje(), h.data) <= 30), longe = pend().filter(h => dif(hoje(), h.data) > 30); // atrasados entram em perto
     const ps = pesos(), r = racao(), fe = S.health.filter(h => h.feito).sort((a, b) => a.feito < b.feito ? 1 : -1), mx = Math.max(1, ...ps.map(p => p.kg));
-    return `<h2>Vacinas e vermífugo</h2>${perto.map(linhaSaude).join('') || '<p>Nada para os próximos 30 dias.</p>'}<p><button class="se" data-a="edSaude">Adicionar</button></p>${longe.length ? `<details><summary>Mais adiante (${longe.length})</summary>${longe.map(linhaSaude).join('')}</details>` : ''}${fe.length ? `<details><summary>Já feitos (${fe.length})</summary>${fe.map(linhaSaude).join('')}</details>` : ''}
+    return `<h2>Sanidade</h2><p><button class="go w" data-a="edSaude">Registrar sanidade</button></p>${perto.map(linhaSaude).join('') || '<p>Nada para os próximos 30 dias.</p>'}${longe.length ? `<details><summary>Mais adiante (${longe.length})</summary>${longe.map(linhaSaude).join('')}</details>` : ''}${fe.length ? `<details><summary>Já feitos (${fe.length})</summary>${fe.map(linhaSaude).join('')}</details>` : ''}
     <h2>Peso e ração</h2>${r ? `<div class="cx"><div class="big">${r.g} g por dia</div><p>${r.n} refeições de ${r.cada} g, para ${num(r.kg)} kg.${r.velho ? ' <span class="al">Peso antigo: pese de novo.</span>' : ''}</p><p class="sm mut">Estimativa com ração de ${num(S.dog.kcal || 3800)} kcal/kg. A tabela da embalagem e o veterinário valem mais. Você deve sentir as costelas com a mão, sem que elas apareçam.</p></div>` : '<p>Anote o primeiro peso e eu calculo a ração em gramas.</p>'}
     <div class="fx"><button class="go" data-a="peso">Anotar peso</button><button class="se" data-a="edDog">Dados dele</button></div>
     ${ps.slice(-10).reverse().map(p => `<div class="row"><span><b>${num(p.kg)} kg</b><span class="sm mut">${br(p.data)}</span><div class="bar"><s style="width:${p.kg / mx * 100}%"></s></div></span><button class="se" data-a="delPeso" data-i="${esc(p.id)}">Apagar</button></div>`).join('')}
@@ -142,7 +147,7 @@ const T = {
     if (sub === 'diario') { const l = [...S.logs].sort((a, b) => b.ts - a.ts), nt = { 3: 'Foi bem', 2: 'Mais ou menos', 1: 'Difícil' }; return volta('Diário de treino') + `<p>${l.length} treinos, ${num(Math.round(l.reduce((s, x) => s + (x.seg || 0), 0) / 60))} minutos no total.</p>` + (l.slice(0, 200).map(x => `<div class="row"><span><b>${esc((AULAS.find(a => a.id === x.aula) || {}).t || x.aula)}</b><span class="sm mut">${br(x.data)} · ${nt[x.nota] || ''}${x.cliques ? ' · ' + x.cliques + ' cliques' : ''}</span></span><button class="se" data-a="delLog" data-i="${esc(x.id)}">Apagar</button></div>`).join('') || '<p>O primeiro treino aparece aqui.</p>'); }
     if (sub === 'perguntar') return volta('Perguntar') + `<p>Respostas do Claude, que já sabe a idade, o peso e os treinos dele. Não substitui o veterinário.</p><div class="fx">${PERG.map((p, i) => `<button class="se" data-a="perg" data-n="${i}">${p}</button>`).join('')}</div><div id="chat">${chatHtml()}</div><form id="fp"><label for="q">Outra pergunta</label><input id="q" autocomplete="off" value="${esc(rasc)}"><p><button class="go">Perguntar</button></p></form>`;
     if (sub === 'avisos') { setTimeout(estadoAvisos); return volta('Notificações') + `<div class="cx" id="nst">Verificando…</div><div class="fx"><button class="go" data-a="ligaAvisos" id="nli" hidden>Ativar neste celular</button><button class="se" data-a="testaAvisos" id="nte" hidden>Mandar um teste</button><button class="se" data-a="desligaAvisos" id="nde" hidden>Desligar</button></div><p>Só saúde: vacina, vermífugo e o que mais você cadastrar em Saúde. Chega às 7h, na véspera, no dia e enquanto estiver atrasado.</p><p>O número na bolinha vermelha do ícone é quantos desses estão pendentes. Ele some quando você marca como feito.</p>`; }
-    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Quando estiver com ele, toque em "Estou com ele".</b> Aparecem 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe, e o que conferir na visita. Sobrou tempo? Toque em "Mais um treino".</li><li><b>O dia a dia é de quem mora lá.</b> "Recado para quem cuida" monta a mensagem com ração, água, xixi e o que não pode, pronta para o WhatsApp.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para amanhã, hoje ou atrasado. Treino e peso não têm bolinha nem aviso. Os avisos do Any.do continuam: se mudar uma data aqui, mude lá também.</li>${SRV ? '<li><b>Aviso no celular às 7h:</b> ative uma vez em Mais, Notificações.</li>' : ''}<li><b>Pese em toda visita,</b> ou peça o peso a quem cuida. A ração em gramas se ajusta sozinha: mande o recado de novo quando mudar.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
+    if (sub === 'como') return volta('Como funciona') + `<ol><li><b>Quando estiver com ele, toque em "Estou com ele".</b> Aparecem 3 treinos curtos, escolhidos pela idade e pelo que ele já sabe, e o que conferir na visita. Sobrou tempo? Toque em "Mais um treino".</li><li><b>O dia a dia é de quem mora lá.</b> "Recado para quem cuida" monta a mensagem com ração, água, xixi e o que não pode, pronta para o WhatsApp.</li><li><b>Toque no treino,</b> leia os passos e comece. O botão grande é o clicker: um toque no segundo em que ele acerta, e comida logo depois.</li><li><b>No fim, um toque:</b> foi bem, mais ou menos ou difícil. Com 3 treinos bons em dias diferentes, o exercício conta como aprendido e passa a voltar só para revisão.</li><li><b>Bolinha vermelha em Saúde</b> quer dizer vacina ou vermífugo para amanhã, hoje ou atrasado. Treino e peso não têm bolinha nem aviso. Os avisos do Any.do continuam: se mudar uma data aqui, mude lá também.</li>${SRV ? '<li><b>Aviso no celular às 7h:</b> ative uma vez em Mais, Notificações.</li>' : ''}<li><b>Pese em toda visita,</b> ou peça o peso a quem cuida. A ração em gramas se ajusta sozinha: mande o recado de novo quando mudar.</li><li><b>Deu remédio, vermífugo ou antipulga?</b> Em Saúde, toque em "Registrar sanidade", diga o que deu e em quantos dias repete. A próxima entra sozinha, e de novo cada vez que você marcar como feito.</li><li><b>As aulas com rebanho</b> só entram no treino do dia quando a base e as vacinas estiverem prontas. Dá para ler antes.</li></ol><h3>Para usar melhor</h3><ul><li>Pare enquanto ele ainda quer mais.</li><li>Se marcou "difícil" duas vezes, volte um passo: menos distância, menos distração.</li><li>No iPhone, tire do modo silencioso, senão o clicker e o apito não tocam.</li><li>O apito do app serve para você aprender o som. No campo, use um apito de pastor.</li></ul>`;
     return `<h2>Mais</h2>${[['problemas', 'Resolver um problema', 'Morder calcanhar, correr atrás de carro, fugir para o rebanho'], ['perguntar', 'Perguntar', 'Tire dúvidas sobre o treino dele'], ['diario', 'Diário de treino', 'Tudo o que já foi feito'], ['como', 'Como funciona', 'E como usar melhor'], ...(SRV ? [['avisos', 'Notificações', 'Aviso às 7h e bolinha no ícone']] : [])].filter(x => !(SRV && x[0] === 'perguntar')).map(([k, t, x]) => `<button class="row" data-a="mais" data-i="${k}"><span><b>${t}</b><span class="sm mut">${x}</span></span></button>`).join('')}<button class="row" data-a="edDog"><span><b>Dados dele</b><span class="sm mut">Nome, nascimento, ração, veterinário</span></span></button>`;
   }
 };
@@ -156,7 +161,7 @@ function desenha() {
   if (!COLS.every(c => pronto.has(c)) && !pr) $('#v').innerHTML = '<p style="padding:30px 0">Carregando…</p>';
   else {
     $('#v').innerHTML = T[aba](); cartoes();
-    if (era === eh) document.querySelectorAll('#v details').forEach((x, i) => { const t = x.querySelector('summary').firstChild.textContent; x.open = ab.some(s => s.startsWith(t)); });
+    if (era === eh) document.querySelectorAll('#v details').forEach((x, i) => { const t = x.querySelector('summary').firstChild.textContent.replace(/ \(\d+\)$/, ''); x.open = ab.some(s => s.startsWith(t)); });
     $('#v').dataset.t = eh;
     if (aba === 'cmd') poe();
   }
@@ -216,8 +221,26 @@ const A = {
   async copiaRecado() { try { await navigator.clipboard.writeText($('#rec').textContent); aviso('Copiado.'); } catch (e) { aviso('Não consegui copiar. Segure o dedo no texto e copie.'); } },
   async rot(k, n) { const d = limpo(S.days[hoje()] || {}), f = { ...(d.feito || {}) }; f[k] = f[k] === n ? n - 1 : n; await grava('days', hoje(), { ...d, feito: f }); },
   async soc(k) { const i = { ...S.social }; i[k] ? delete i[k] : i[k] = hoje(); await grava('dog', 'social', { itens: i }); },
-  async okSaude(i) { const h = S.health.find(x => x.id === i); await grava('health', i, { ...limpo(h), feito: h.feito ? null : hoje() }); },
-  edSaude(i) { const h = S.health.find(x => x.id === i) || { titulo: '', data: hoje(), tipo: 'outro' }; abre(`<h2 style="margin-top:8px">${i ? 'Mudar' : 'Adicionar'}</h2><form data-f="saude" data-i="${esc(i || '')}"><label for="stp">Tipo</label><select id="stp">${[['vacina', 'Vacina'], ['vermifugo', 'Vermífugo'], ['outro', 'Outro']].map(([k, t]) => `<option value="${k}" ${h.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select>${campo('stt', 'O que é', h.titulo, 'text', 'required')}${campo('sdt', 'Data', h.data, 'date', 'required')}<p class="sm mut">Se mudar uma data, mude também o aviso no Any.do.</p><p><button class="go w">Salvar</button></p>${i ? `<button type="button" class="se" data-a="delSaude" data-i="${esc(i)}">Apagar</button>` : ''}</form>`); },
+  async okSaude(i) {
+    const h = S.health.find(x => x.id === i); if (!h) return;
+    if (h.feito) { // desfaz e tira a repetição que nasceu dele, se ainda não foi feita
+      const px = h.prox && S.health.find(x => x.id === h.prox && !x.feito);
+      if (await grava('health', i, { ...limpo(h), feito: null, prox: null }) && px) await apaga('health', px.id);
+      return;
+    }
+    if (await gravaFeito(i, limpo(h), hoje())) aviso(h.repete ? 'Feito. Próxima em ' + br(soma(hoje(), h.repete)) + '.' : 'Feito.');
+  },
+  edSaude(i) {
+    if (!pode('health')) return;
+    const h = S.health.find(x => x.id === i) || { tipo: 'vermifugo', data: hoje(), feito: hoje(), novo: 1 };
+    sf = { id: i || '', tipo: TIPOS.some(t => t[0] === h.tipo) ? h.tipo : 'outro', dei: !!h.feito, rep: h.repete || 0 };
+    abre(`<h2 style="margin-top:8px">${i ? 'Mudar' : 'Registrar sanidade'}</h2><form data-f="saude"><label>O que é</label><div class="fx" id="stp"></div>${campo('stt', i ? 'Nome' : 'Produto', i ? h.titulo : '', 'text', 'autocomplete="off" required')}<div class="fx" id="spr" style="margin-top:8px"></div>${campo('sds', 'Dose (se quiser)', h.dose || '', 'text', 'autocomplete="off" placeholder="1 comprimido"')}<label>Já deu?</label><div class="g2" id="sdei"></div>${campo('sdt', 'Dia', h.feito || h.data, 'date', 'required')}<label>Repetir em</label><div class="fx" id="srp"></div>${campo('srd', 'Ou digite os dias', h.repete && !REPETE.some(x => x[0] === h.repete) ? h.repete : '', 'text', 'inputmode="numeric" autocomplete="off"')}<p class="cx" id="spx"></p><p><button class="go w">Salvar</button></p>${i ? `<button type="button" class="se" data-a="delSaude" data-i="${esc(i)}">Apagar</button>` : ''}</form>`);
+    pintaSf();
+  },
+  sfTipo(k) { sf.tipo = k; pintaSf(); },
+  sfDei(_, n) { sf.dei = !!n; if (sf.dei && $('#sdt').value > hoje()) $('#sdt').value = hoje(); pintaSf(); },
+  sfRep(_, n) { sf.rep = n; $('#srd').value = ''; pintaSf(); },
+  sfProd(k) { const u = usados().find(x => x.p === k); $('#stt').value = k; if (u) { $('#sds').value = u.dose || ''; if (u.repete) { sf.rep = u.repete; $('#srd').value = REPETE.some(x => x[0] === u.repete) ? '' : u.repete; } } pintaSf(); },
   async delSaude(i, _, b) { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Toque de novo para apagar'; return; } if (await apaga('health', i)) fecha(); },
   async delPeso(i, _, b) { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Confirmar'; return; } apaga('weights', i); },
   async delLog(i, _, b) { if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Confirmar'; return; } apaga('logs', i); },
@@ -226,8 +249,39 @@ const A = {
   edCmd() { if (!pode('dog')) return; abre(`<h2 style="margin-top:8px">Palavras de comando</h2><p>Curtas e bem diferentes entre si. Escolha antes de ensinar e não troque depois.</p><form data-f="cmd">${CMDS.map(c => campo('c_' + c.k, esc(c.tr) + ': ' + c.q, pal(c.k))).join('')}<p><button class="go w">Salvar</button></p></form>`); },
   perg: (_, n) => pergunta(PERG[n])
 };
+// formulário de sanidade
+let sf = null;
+const usados = () => { const v = new Map(); [...S.health].sort((a, b) => (a.feito || a.data) < (b.feito || b.data) ? 1 : -1).forEach(h => { if (h.produto && h.tipo === sf.tipo && !v.has(h.produto)) v.set(h.produto, { p: h.produto, dose: h.dose, repete: h.repete }); }); return [...v.values()].slice(0, 5); };
+const chip = (a, i, n, t, on) => `<button type="button" class="se ${on ? 'on' : ''}" data-a="${a}" data-i="${esc(i)}" data-n="${n}" aria-pressed="${!!on}">${esc(t)}</button>`;
+function pintaSf() {
+  $('#stp').innerHTML = TIPOS.map(([k, t]) => chip('sfTipo', k, 0, t, sf.tipo === k)).join('');
+  $('#spr').innerHTML = sf.id ? '' : usados().map(u => chip('sfProd', u.p, 0, u.p, $('#stt').value === u.p)).join('');
+  $('#sdei').innerHTML = chip('sfDei', '', 1, 'Já dei', sf.dei) + chip('sfDei', '', 0, 'Vou dar', !sf.dei);
+  $('#srp').innerHTML = REPETE.map(([n, t]) => chip('sfRep', '', n, t, sf.rep === n)).join('');
+  const d = $('#sdt').value; $('#spx').textContent = !okDate(d) ? '' : !sf.rep ? (sf.dei ? 'Fica só no histórico, sem próxima dose.' : 'Aviso na véspera e no dia ' + br(d) + '.') : sf.dei ? 'Próxima: ' + br(soma(d, sf.rep)) + '. O aviso chega na véspera.' : 'Dar em ' + br(d) + '. Quando marcar como feito, a próxima entra sozinha, ' + repTxt(sf.rep) + ' depois.';
+}
+// marca como feito e, se repete, cria (ou acerta) a próxima
+async function gravaFeito(id, h, dia) {
+  let prox = h.prox || null;
+  if (h.repete) {
+    const ja = prox && S.health.find(x => x.id === prox);
+    if (!ja || !ja.feito) { prox = ja ? prox : novoId(); if (!await grava('health', prox, { tipo: h.tipo, titulo: h.titulo, produto: h.produto || null, dose: h.dose || null, repete: h.repete, data: soma(dia, h.repete), feito: null })) return false; }
+  } else if (prox) { const ja = S.health.find(x => x.id === prox); if (ja && !ja.feito && !await apaga('health', prox)) return false; prox = null; }
+  return grava('health', id, { ...h, data: h.data || dia, feito: dia, prox });
+}
 const F = {
-  async saude(f) { const i = f.dataset.i, h = S.health.find(x => x.id === i); return grava('health', i || novoId(), { ...(h ? limpo(h) : { feito: null }), tipo: $('#stp').value, titulo: $('#stt').value.trim(), data: $('#sdt').value }); },
+  async saude() {
+    const id = sf.id, h = S.health.find(x => x.id === id), nome = $('#stt').value.trim(), dia = $('#sdt').value;
+    if (!nome) { aviso('Falta o nome do produto.'); return false; }
+    if (!okDate(dia)) { aviso('Confira o dia.'); return false; }
+    if (sf.dei && dia > hoje()) { aviso('O dia ainda não chegou. Escolha "Vou dar".'); return false; }
+    const n = { ...(h ? limpo(h) : { produto: nome }), tipo: sf.tipo, titulo: h ? nome : (sf.tipo === 'outro' ? '' : nomeTipo(sf.tipo) + ' ') + nome, dose: $('#sds').value.trim() || null, repete: sf.rep || null };
+    if (sf.dei) return gravaFeito(id || novoId(), { ...n, data: h ? h.data : dia }, dia);
+    const px = h && h.prox && S.health.find(x => x.id === h.prox && !x.feito);
+    if (!await grava('health', id || novoId(), { ...n, data: dia, feito: null, prox: null })) return false;
+    if (px) await apaga('health', px.id);
+    return true;
+  },
   async peso() { const kg = parseFloat($('#pkg').value.replace(',', '.')); if (!(kg > .2 && kg < 60)) { aviso('Confira o peso em kg, por exemplo 3,2.'); return false; } return grava('weights', novoId(), { kg, data: $('#pdt').value }); },
   async dog() { const k = parseInt($('#dk').value.replace(/\D/g, ''), 10); if (!(k >= 2500 && k <= 5500)) { aviso('A energia costuma ficar entre 3.000 e 4.500 kcal por kg.'); return false; } return grava('dog', 'perfil', { ...limpo(S.dog), nome: $('#dn').value.trim(), nasc: $('#dd').value, kcal: k, vet: $('#dv').value.trim(), fone: $('#df').value.trim() }); },
   async cmd() { const p = {}; CMDS.forEach(c => { p[c.k] = $('#c_' + c.k).value.trim() || c.w; }); if (new Set(Object.values(p).map(x => x.toLowerCase())).size < CMDS.length) { aviso('Há duas palavras iguais. Cada comando precisa da sua.'); return false; } return grava('dog', 'perfil', { ...limpo(S.dog), palavras: p }); }
@@ -258,7 +312,7 @@ async function pergunta(q) {
 
 // ---------- eventos ----------
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const n = b.dataset.n ? +b.dataset.n : 0; A[b.dataset.a](b.dataset.i, n, b); });
-document.addEventListener('input', e => { if (e.target.id === 'q') rasc = e.target.value; });
+document.addEventListener('input', e => { if (e.target.id === 'q') rasc = e.target.value; if (e.target.id === 'srd') { const n = parseInt(e.target.value.replace(/\D/g, ''), 10) || 0; sf.rep = Math.min(n, 1500); pintaSf(); } if (e.target.id === 'sdt' && sf && $('#spx')) pintaSf(); });
 document.addEventListener('submit', async e => { e.preventDefault(); const f = e.target; if (f.id === 'fp') return pergunta($('#q').value.trim()); const b = f.querySelector('.go'); b.disabled = true; if (await F[f.dataset.f](f)) { fecha(); aviso('Salvo.'); } else b.disabled = false; });
 // banco no servidor da Tafona (SQLite), com o mesmo jeito de usar do banco do artefato
 async function bancoTafona() {
